@@ -8,4 +8,14 @@ coverage.xml
 ci-reports/
 # Outils et caches locaux (non versionnes)
 .tools/
+
+# --- Secrets : jamais dans le depot ---
 .env
+.env.*
+!.env.example
+*.key
+age.key
+keys.txt
+cosign.key
+*.dec.yaml
+*.dec.yml

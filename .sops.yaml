@@ -1,0 +1,7 @@
+# SOPS : les secrets applicatifs sont chiffres dans le depot avec une cle Age.
+# Seule la cle PUBLIQUE (recipient) figure ici ; la cle privee reste hors du depot
+# (poste du developpeur, et secret protege SOPS_AGE_KEY de l'environnement CI "release").
+creation_rules:
+  - path_regex: ^secrets/.*\.enc\.ya?ml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1a9g8qq9g0hygwp7f354f50ttdpgg66fgul2jm9euqhl6j3ay03asx2afer

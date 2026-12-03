@@ -52,3 +52,26 @@ def test_admin_with_api_key(client):
     assert client.get("/api/admin/stats", headers=key).get_json()["notes"] >= 1
     assert client.delete(f"/api/notes/{note_id}", headers=key).status_code == 204
     assert client.delete(f"/api/notes/{note_id}", headers=key).status_code == 404
+
+
+def test_admin_closed_when_no_key_configured(client, monkeypatch):
+    # Echec ferme : sans cle configuree, l'administration est indisponible (503)
+    monkeypatch.setattr(notes_app, "API_KEY", None)
+    assert client.get("/api/admin/stats", headers={"X-API-Key": "x"}).status_code == 503
+
+
+def test_load_api_key_from_env_and_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("API_KEY", raising=False)
+    monkeypatch.delenv("API_KEY_FILE", raising=False)
+    assert notes_app.load_api_key() is None
+
+    key_file = tmp_path / "API_KEY"
+    key_file.write_text("cle-depuis-fichier\n", encoding="utf-8")
+    monkeypatch.setenv("API_KEY_FILE", str(key_file))
+    assert notes_app.load_api_key() == "cle-depuis-fichier"
+
+    monkeypatch.setenv("API_KEY_FILE", str(tmp_path / "absent"))
+    assert notes_app.load_api_key() is None
+
+    monkeypatch.setenv("API_KEY", "cle-depuis-env")
+    assert notes_app.load_api_key() == "cle-depuis-env"

@@ -1,0 +1,11 @@
+# Fuites HISTORIQUES du depot de depart, deja REVOQUEES (voir RAPPORT.md, section 3).
+#
+# Ces trois empreintes designent la cle d'API exposee dans les commits fc547f7,
+# 9c0c0b8 et 47da93e. La cle correspondante a ete revoquee et remplacee ; la
+# reecriture de l'historique n'est pas retenue (clones et forks existants, empreintes
+# de commits qui changeraient). Les entrees sont exactes (commit + fichier + regle +
+# ligne) : toute AUTRE fuite, ou toute reapparition de ces fichiers dans un nouveau
+# commit, reste detectee et bloquante.
+fc547f76f5a7c03076655e811e5a2527160446b5:app/app.py:generic-api-key:18
+9c0c0b86b61fed76d0ed0c30248eb01cee97e243:k8s/secret.yaml:generic-api-key:8
+47da93e7175773363f94887e606d2a9028a755e6:.env:generic-api-key:2

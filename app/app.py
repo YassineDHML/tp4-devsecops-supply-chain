@@ -5,6 +5,7 @@ Application de depart du TP4 (Supply Chain logicielle et Policy-as-Code).
 Les routes sensibles (suppression, statistiques) sont protegees par une cle
 d'API transmise dans l'en-tete HTTP "X-API-Key".
 """
+import hmac
 import os
 import sqlite3
 
@@ -14,8 +15,28 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "data"))
 DATABASE = os.path.join(DATA_DIR, "notes.db")
 
-# Cle d'API d'administration (utilisee pour proteger DELETE et /api/admin/stats)
-API_KEY = "nts_live_7f70ec1d0a6945822c17a30725ec1f71"
+
+def load_api_key():
+    """Lit la cle d'API d'administration depuis l'environnement (jamais dans le code).
+
+    - API_KEY      : valeur directe (developpement local, fichier .env non versionne) ;
+    - API_KEY_FILE : chemin d'un fichier (secret Kubernetes monte en volume, dechiffre
+                     par SOPS au deploiement). Prefere en production : la valeur
+                     n'apparait pas dans l'environnement du processus.
+    """
+    key = os.environ.get("API_KEY")
+    key_file = os.environ.get("API_KEY_FILE")
+    if not key and key_file:
+        try:
+            with open(key_file, encoding="utf-8") as fh:
+                key = fh.read().strip()
+        except OSError:
+            key = None
+    return key or None
+
+
+# Cle d'API d'administration (protege DELETE et /api/admin/stats)
+API_KEY = load_api_key()
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # 64 Ko max par requete
@@ -48,7 +69,12 @@ def init_db():
 
 
 def require_api_key():
-    if request.headers.get("X-API-Key") != API_KEY:
+    if not API_KEY:
+        # Echec ferme : sans cle configuree, les routes d'administration sont fermees
+        abort(503, "Cle d'API d'administration non configuree")
+    provided = request.headers.get("X-API-Key", "")
+    # Comparaison a temps constant (pas de fuite par canal temporel)
+    if not hmac.compare_digest(provided.encode(), API_KEY.encode()):
         abort(401, "Cle d'API absente ou invalide")
 
 
@@ -63,6 +89,7 @@ def set_security_headers(resp):
 @app.errorhandler(400)
 @app.errorhandler(401)
 @app.errorhandler(404)
+@app.errorhandler(503)
 def json_error(err):
     return jsonify(error=err.description), err.code
 

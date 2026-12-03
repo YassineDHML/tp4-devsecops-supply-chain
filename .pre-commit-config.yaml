@@ -1,0 +1,13 @@
+# Hooks locaux (framework pre-commit : https://pre-commit.com).
+# Installation (une fois par clone) :
+#     pip install pre-commit && pre-commit install
+# Le hook "gitleaks" refuse tout commit dont les fichiers indexes contiennent un secret.
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Gitleaks - detection de secrets (fichiers indexes)
+        entry: bash scripts/gitleaks-staged.sh
+        language: system
+        pass_filenames: false
+        always_run: true

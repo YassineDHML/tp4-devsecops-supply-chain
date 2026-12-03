@@ -1,0 +1,15 @@
+# Configuration Gitleaks (pre-commit local ET etape secret-scan de la CI).
+# On etend le jeu de regles par defaut (AWS, GitHub, Stripe, cles privees, cles
+# d'API generiques...) : aucune regle n'est desactivee.
+title = "Gitleaks - TP4 Notes API"
+
+[extend]
+useDefault = true
+
+# Seuls les fichiers de preuves du TP (sorties de scanners deja expurgees avec
+# --redact) sont exclus, pour ne pas re-detecter les extraits cites dans le rapport.
+[allowlist]
+description = "Preuves d'execution du TP (sorties deja expurgees)"
+paths = [
+  '''^evidence/''',
+]
