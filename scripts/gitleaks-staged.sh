@@ -11,7 +11,7 @@ GITLEAKS_IMAGE="ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb7900
 cd "$(git rev-parse --show-toplevel)"
 
 if command -v gitleaks >/dev/null 2>&1; then
-  exec gitleaks git --pre-commit --staged --redact --no-banner -v --config .gitleaks.toml .
+  exec gitleaks git --pre-commit --staged --redact --no-banner --no-color -v --config .gitleaks.toml .
 fi
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -25,4 +25,4 @@ repo_path="$(pwd -W 2>/dev/null || pwd)"
 MSYS_NO_PATHCONV=1 docker run --rm \
   -v "${repo_path}:/repo" -w /repo \
   "${GITLEAKS_IMAGE}" \
-  git --pre-commit --staged --redact --no-banner -v --config /repo/.gitleaks.toml /repo
+  git --pre-commit --staged --redact --no-banner --no-color -v --config /repo/.gitleaks.toml /repo
