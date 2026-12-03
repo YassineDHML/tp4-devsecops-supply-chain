@@ -1,0 +1,151 @@
+# Politique Kyverno n°2 : les regles de durcissement de l'etape 2 deviennent
+# OBLIGATOIRES au niveau du cluster (mode Enforce), meme si quelqu'un contourne le
+# pipeline ou modifie un manifeste : tout Pod du namespace "notes" qui ne les respecte
+# pas est rejete par l'API Kubernetes.
+#
+# Kyverno genere automatiquement les regles equivalentes pour Deployment, StatefulSet,
+# DaemonSet, Job... (autogen) : un Deployment non conforme est refuse des sa creation.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-pod-hardening
+  annotations:
+    policies.kyverno.io/title: Durcissement obligatoire des Pods
+    policies.kyverno.io/category: Pod Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Interdit le tag :latest (ou l'absence de tag), le mode privilegie, l'execution en
+      root, l'escalade de privileges, un systeme de fichiers racine inscriptible et
+      les capabilities Linux ; impose des limites CPU/memoire.
+spec:
+  background: true
+  rules:
+    - name: disallow-latest-or-missing-tag
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [notes]
+      validate:
+        failureAction: Enforce
+        message: "Image interdite : un tag ou un digest explicite est requis et le tag ':latest' (mutable) est refuse."
+        pattern:
+          spec:
+            =(initContainers):
+              - image: "!*:latest & *:*"
+            containers:
+              - image: "!*:latest & *:*"
+
+    - name: disallow-privileged
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [notes]
+      validate:
+        failureAction: Enforce
+        message: "Mode privilegie interdit : securityContext.privileged doit etre false."
+        pattern:
+          spec:
+            =(initContainers):
+              - =(securityContext):
+                  =(privileged): "false"
+            containers:
+              - =(securityContext):
+                  =(privileged): "false"
+
+    - name: require-run-as-non-root
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [notes]
+      validate:
+        failureAction: Enforce
+        message: "Execution en root interdite : securityContext.runAsNonRoot doit etre true."
+        pattern:
+          spec:
+            =(initContainers):
+              - securityContext:
+                  runAsNonRoot: true
+            containers:
+              - securityContext:
+                  runAsNonRoot: true
+
+    - name: disallow-privilege-escalation
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [notes]
+      validate:
+        failureAction: Enforce
+        message: "Escalade de privileges interdite : allowPrivilegeEscalation doit etre false."
+        pattern:
+          spec:
+            =(initContainers):
+              - securityContext:
+                  allowPrivilegeEscalation: false
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+
+    - name: require-read-only-root-filesystem
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [notes]
+      validate:
+        failureAction: Enforce
+        message: "Systeme de fichiers racine inscriptible interdit : readOnlyRootFilesystem doit etre true."
+        pattern:
+          spec:
+            =(initContainers):
+              - securityContext:
+                  readOnlyRootFilesystem: true
+            containers:
+              - securityContext:
+                  readOnlyRootFilesystem: true
+
+    - name: require-drop-all-capabilities
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [notes]
+      validate:
+        failureAction: Enforce
+        message: "Les capabilities Linux doivent toutes etre supprimees : capabilities.drop: [ALL]."
+        pattern:
+          spec:
+            =(initContainers):
+              - securityContext:
+                  capabilities:
+                    drop: ["ALL"]
+            containers:
+              - securityContext:
+                  capabilities:
+                    drop: ["ALL"]
+
+    - name: require-resource-limits
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [notes]
+      validate:
+        failureAction: Enforce
+        message: "Limites de ressources obligatoires : resources.limits.cpu et resources.limits.memory."
+        pattern:
+          spec:
+            =(initContainers):
+              - resources:
+                  limits:
+                    cpu: "?*"
+                    memory: "?*"
+            containers:
+              - resources:
+                  limits:
+                    cpu: "?*"
+                    memory: "?*"

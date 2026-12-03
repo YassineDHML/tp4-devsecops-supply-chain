@@ -1,0 +1,59 @@
+# Politique Kyverno n°1 : SEULES les images signees par la CI sont admises.
+#
+# Chaque image d'un Pod du namespace "notes" doit porter une signature Cosign valide,
+# verifiable avec la cle PUBLIQUE du pipeline (cosign.pub). Sinon l'API Kubernetes
+# refuse la creation du Pod (mode Enforce) : un developpeur ne peut plus deployer a la
+# main une image construite sur son poste ou poussee hors pipeline.
+#
+# - imageReferences "*"  : TOUTES les images (une image d'un autre registre n'echappe
+#                          pas a la verification) ;
+# - required: true       : une image sans signature est refusee ;
+# - verifyDigest + mutateDigest : le tag est remplace par le digest verifie, donc ce
+#                          qui s'execute est exactement ce qui a ete signe (pas de
+#                          course entre verification et pull).
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-signatures
+  annotations:
+    policies.kyverno.io/title: Verifier la signature Cosign des images
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Refuse tout Pod du namespace notes dont l'image n'est pas signee avec la cle
+      privee du pipeline CI.
+spec:
+  background: false
+  webhookConfiguration:
+    failurePolicy: Fail
+  rules:
+    - name: require-cosign-signature
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - notes
+      verifyImages:
+        - imageReferences:
+            - "*"
+          failureAction: Enforce
+          required: true
+          mutateDigest: true
+          verifyDigest: true
+          attestors:
+            - count: 1
+              entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1lo+OwbW1ydQi+r7OTh7E+Y3UAzy
+                      vmah6NuFqJY5jBOdd+Icx7LRyZbNOhQKNtZH6WeQ8WigjAUc9OTmTNaatQ==
+                      -----END PUBLIC KEY-----
+                    # Signature par cle (sans Fulcio) et sans journal de transparence
+                    # public : la verification est locale, deterministe et hors ligne.
+                    rekor:
+                      ignoreTlog: true
+                    ctlog:
+                      ignoreSCT: true
