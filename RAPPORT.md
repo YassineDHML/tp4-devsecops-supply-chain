@@ -467,6 +467,8 @@ Le refus d'un Pod **signé mais non conforme** est démontré dans la CI (contr�
 | l'application répond | `{"status":"ok"}` sur `/healthz` ; `/api/admin/stats` sans clé → **HTTP 401** |
 | la barrière a joué | contrôle négatif 1 (`nginx` : `no signatures found`) et 2 (Pod privilégié refusé) |
 
+Le dernier pipeline complet sur `main` (commit `b2c7731`, [run 47089163755](https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47089163755), [résumé](evidence/T4-pipeline/06-dernier-pipeline-sur-main.txt)) est également **entièrement vert**, avec Trivy à **0 non-conformité** (exception `KSV-0125` désormais effective) et Checkov à 92 réussis / 0 échec. Le run précédent (47088258942) avait échoué sur une course au démarrage de Kyverno, corrigée depuis (§11.7).
+
 ### 9.5 T5 (en plus) — une branche ne peut pas signer
 
 Pour étayer la thèse « la clé de signature n'est utilisable que par la CI de `main` », un workflow minimal sur la branche `test/t5-sign-from-branch` déclare `environment: release` et tente de lire `COSIGN_PRIVATE_KEY`. Résultat ([`evidence/T5-…`](evidence/T5-branche-sans-acces-a-la-cle/01-job-refuse-par-l-environnement-release.txt)) :
@@ -583,7 +585,7 @@ bash scripts/policy-test.sh                                 # politique de durci
 
 kind create cluster --name tp4                              # laboratoire local
 bash scripts/install-kyverno.sh
-kubectl apply -f k8s/namespace.yaml && kubectl apply -f policies/
+kubectl apply -f k8s/namespace.yaml && bash scripts/apply-policies.sh policies
 kubectl -n kyverno create secret docker-registry ghcr-pull \
   --docker-server=ghcr.io --docker-username=<utilisateur> --docker-password=<jeton>
 bash scripts/lab-t3.sh                                      # T3 : image locale refusée

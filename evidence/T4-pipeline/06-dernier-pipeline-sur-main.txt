@@ -1,0 +1,13 @@
+Run GitHub Actions 47089163755 (dernier pipeline complet sur main, commit b2c7731) : https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47089163755
+branche : main  commit : b2c7731  evenement : push  conclusion : success
+
+Secret scan (Gitleaks, historique complet)  ->  success  (2026-12-03T10:45:10Z -> 2026-12-03T10:45:22Z)
+Tests, SAST (Bandit) et SCA (pip-audit)  ->  success  (2026-12-03T10:45:25Z -> 2026-12-03T10:45:44Z)
+Scan IaC (Trivy config + Checkov)  ->  success  (2026-12-03T10:45:25Z -> 2026-12-03T10:45:55Z)
+Build, scan d'image, SBOM et publication  ->  success  (2026-12-03T10:45:58Z -> 2026-12-03T10:47:13Z)
+Signature Cosign et SBOM attache  ->  success  (2026-12-03T10:47:19Z -> 2026-12-03T10:47:44Z)
+Import DefectDojo (bonus)  ->  skipped  (2026-12-03T10:47:14Z -> 2026-12-03T10:47:14Z)
+Deploiement (kind + Kyverno Enforce)  ->  success  (2026-12-03T10:47:49Z -> 2026-12-03T10:49:39Z)
+Security gate  ->  success  (2026-12-03T10:49:41Z -> 2026-12-03T10:49:44Z)
+
+Run precedent 47088258942 : echec du job Deploiement (course au demarrage du webhook Kyverno, corrigee par scripts/apply-policies.sh)
