@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.db
+.venv/
+.pytest_cache/
+.coverage
+coverage.xml
+ci-reports/
+# Outils et caches locaux (non versionnes)
+.tools/

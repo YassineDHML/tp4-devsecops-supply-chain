@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes API</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Notes</h1>
+    <form id="note-form">
+      <input id="title" name="title" placeholder="Titre" maxlength="200" required>
+      <textarea id="content" name="content" placeholder="Contenu" maxlength="5000" required></textarea>
+      <button type="submit">Ajouter</button>
+    </form>
+    <p id="status" role="status"></p>
+    <ul id="notes"></ul>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

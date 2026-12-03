@@ -1,0 +1,15 @@
+.git
+.github
+.githooks
+tests
+k8s
+policies
+evidence
+reports
+docs
+scripts
+*.md
+**/__pycache__
+.pytest_cache
+.coverage
+.tools
