@@ -1,0 +1,516 @@
+2026-12-03T10:26:56.3137020Z Current runner version: '2.338.2'
+2026-12-03T10:26:56.3170373Z ##[group]Runner Image Provisioner
+2026-12-03T10:26:56.3171620Z Hosted Compute Agent
+2026-12-03T10:26:56.3172463Z Version: 20261111.635
+2026-12-03T10:26:56.3173391Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T10:26:56.3174522Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T10:26:56.3175471Z Worker ID: {c565ba29-96e2-4639-a07f-76bedf7c4fd7}
+2026-12-03T10:26:56.3176634Z Region: eastus2
+2026-12-03T10:26:56.3177432Z Cloud: Azure
+2026-12-03T10:26:56.3178390Z ##[endgroup]
+2026-12-03T10:26:56.3180463Z ##[group]Operating System
+2026-12-03T10:26:56.3181449Z Ubuntu
+2026-12-03T10:26:56.3182324Z 26.04.1
+2026-12-03T10:26:56.3183048Z LTS
+2026-12-03T10:26:56.3183998Z ##[endgroup]
+2026-12-03T10:26:56.3184827Z ##[group]Runner Image
+2026-12-03T10:26:56.3185779Z Image: ubuntu-26.04
+2026-12-03T10:26:56.3186648Z Version: 20261122.9.1
+2026-12-03T10:26:56.3188228Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-03T10:26:56.3190778Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-03T10:26:56.3192313Z ##[endgroup]
+2026-12-03T10:26:56.3194121Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T10:26:56.3196527Z Contents: read
+2026-12-03T10:26:56.3197372Z Metadata: read
+2026-12-03T10:26:56.3198141Z Packages: read
+2026-12-03T10:26:56.3199074Z ##[endgroup]
+2026-12-03T10:26:56.3202159Z Secret source: Actions
+2026-12-03T10:26:56.3203548Z Cache mode: write
+2026-12-03T10:26:56.3204626Z Prepare workflow directory
+2026-12-03T10:26:56.3812465Z Prepare all required actions
+2026-12-03T10:26:56.3895145Z Getting action download info
+2026-12-03T10:26:56.6444077Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T10:26:56.7513635Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T10:26:57.0253721Z Complete job name: Deploiement (kind + Kyverno Enforce)
+2026-12-03T10:26:57.0960856Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T10:26:57.0961756Z with:
+2026-12-03T10:26:57.0962170Z   persist-credentials: false
+2026-12-03T10:26:57.0962698Z   repository: YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:26:57.0966026Z   token: ***
+2026-12-03T10:26:57.0966431Z   ssh-strict: true
+2026-12-03T10:26:57.0966844Z   ssh-user: git
+2026-12-03T10:26:57.0967226Z   clean: true
+2026-12-03T10:26:57.0967622Z   sparse-checkout-cone-mode: true
+2026-12-03T10:26:57.0968148Z   fetch-depth: 1
+2026-12-03T10:26:57.0968769Z   fetch-tags: false
+2026-12-03T10:26:57.0969197Z   show-progress: true
+2026-12-03T10:26:57.0969611Z   lfs: false
+2026-12-03T10:26:57.0969983Z   submodules: false
+2026-12-03T10:26:57.0970395Z   set-safe-directory: true
+2026-12-03T10:26:57.0970847Z   allow-unsafe-pr-checkout: false
+2026-12-03T10:26:57.0971545Z env:
+2026-12-03T10:26:57.0971935Z   REGISTRY: ghcr.io
+2026-12-03T10:26:57.0972395Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:26:57.0972889Z   PYTHON_VERSION: 3.13
+2026-12-03T10:26:57.0973751Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:26:57.0974901Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:26:57.0975948Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:57.0977050Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:26:57.0977871Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:26:57.0978309Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:26:57.0979246Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:26:57.0980064Z ##[endgroup]
+2026-12-03T10:26:57.6653223Z Syncing repository: YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:26:57.6656709Z ##[group]Getting Git version info
+2026-12-03T10:26:57.6659116Z Working directory is '/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain'
+2026-12-03T10:26:57.6661568Z [command]/usr/bin/git version
+2026-12-03T10:26:57.6662786Z git version 2.56.1
+2026-12-03T10:26:57.6666507Z ##[endgroup]
+2026-12-03T10:26:57.6673126Z Temporarily overriding HOME='/home/runner/work/_temp/a77ba094-c425-4e85-875d-0fcef6b9a90b' before making global git config changes
+2026-12-03T10:26:57.6675563Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:26:57.6677886Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:26:57.6681879Z Deleting the contents of '/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain'
+2026-12-03T10:26:57.6684240Z ##[group]Determining repository object format
+2026-12-03T10:26:57.6685897Z ##[endgroup]
+2026-12-03T10:26:57.6687634Z ##[group]Initializing the repository
+2026-12-03T10:26:57.6689507Z [command]/usr/bin/git init /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:26:57.6691650Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T10:26:57.6693414Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T10:26:57.6695113Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T10:26:57.6696525Z hint: call:
+2026-12-03T10:26:57.6697512Z hint:
+2026-12-03T10:26:57.6698800Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T10:26:57.6699760Z hint:
+2026-12-03T10:26:57.6700646Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T10:26:57.6701909Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T10:26:57.6703209Z hint:
+2026-12-03T10:26:57.6703959Z hint: 	git branch -m <name>
+2026-12-03T10:26:57.6704944Z hint:
+2026-12-03T10:26:57.6706291Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T10:26:57.6708005Z Initialized empty Git repository in /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/
+2026-12-03T10:26:57.6710800Z [command]/usr/bin/git remote add origin https://github.com/YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:26:57.6713350Z ##[endgroup]
+2026-12-03T10:26:57.6714697Z ##[group]Disabling automatic garbage collection
+2026-12-03T10:26:57.6715633Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T10:26:57.6717845Z ##[endgroup]
+2026-12-03T10:26:57.6719421Z ##[group]Setting up auth
+2026-12-03T10:26:57.6720250Z Removing SSH command configuration
+2026-12-03T10:26:57.6721264Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:26:57.6723975Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:26:57.6902677Z Removing HTTP extra header
+2026-12-03T10:26:57.6904494Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:26:57.6924041Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:26:57.7213028Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:26:57.7221099Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:26:57.7256315Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:26:57.7568171Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T10:26:57.7608267Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path /home/runner/work/_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:57.7646533Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:57.7679983Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:57.7711508Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:57.7742883Z ##[endgroup]
+2026-12-03T10:26:57.7745019Z ##[group]Fetching the repository
+2026-12-03T10:26:57.7750056Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e:refs/remotes/origin/main
+2026-12-03T10:26:57.9886400Z From https://github.com/YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:26:57.9895277Z  * [new ref]         76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e -> origin/main
+2026-12-03T10:26:57.9901449Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-03T10:26:57.9921990Z   origin/main
+2026-12-03T10:26:57.9931630Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-03T10:26:57.9954994Z 76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e
+2026-12-03T10:26:57.9959171Z ##[endgroup]
+2026-12-03T10:26:57.9961224Z ##[group]Determining the checkout info
+2026-12-03T10:26:57.9963430Z ##[endgroup]
+2026-12-03T10:26:57.9965047Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T10:26:58.0024231Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T10:26:58.0061239Z ##[group]Checking out the ref
+2026-12-03T10:26:58.0064678Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-03T10:26:58.0170985Z Switched to a new branch 'main'
+2026-12-03T10:26:58.0182816Z branch 'main' set up to track 'origin/main'.
+2026-12-03T10:26:58.0198078Z ##[endgroup]
+2026-12-03T10:26:58.0261902Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T10:26:58.0312279Z 76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e
+2026-12-03T10:26:58.0339198Z ##[group]Removing auth
+2026-12-03T10:26:58.0340491Z Removing SSH command configuration
+2026-12-03T10:26:58.0341880Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:26:58.0400521Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:26:58.0756856Z Removing HTTP extra header
+2026-12-03T10:26:58.0770440Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:26:58.0819292Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:26:58.1220897Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:26:58.1227112Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:26:58.1250247Z includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path
+2026-12-03T10:26:58.1270223Z includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path
+2026-12-03T10:26:58.1272542Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:26:58.1289529Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:26:58.1330306Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path
+2026-12-03T10:26:58.1332741Z /home/runner/work/_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:58.1380883Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-705b3827\-a05c\-4742\-9843\-4661e2d7ed36\.config
+2026-12-03T10:26:58.1520149Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path
+2026-12-03T10:26:58.1523519Z /home/runner/work/_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:58.1528448Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-705b3827\-a05c\-4742\-9843\-4661e2d7ed36\.config
+2026-12-03T10:26:58.1533702Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:26:58.1535732Z /github/runner_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:58.1544387Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-705b3827\-a05c\-4742\-9843\-4661e2d7ed36\.config
+2026-12-03T10:26:58.1578656Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:26:58.1603345Z /github/runner_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config
+2026-12-03T10:26:58.1612327Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-705b3827\-a05c\-4742\-9843\-4661e2d7ed36\.config
+2026-12-03T10:26:58.1646431Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:26:58.1916134Z Removing credentials config '/home/runner/work/_temp/git-credentials-705b3827-a05c-4742-9843-4661e2d7ed36.config'
+2026-12-03T10:26:58.1918361Z ##[endgroup]
+2026-12-03T10:26:58.2120220Z ##[group]Run kind version
+2026-12-03T10:26:58.2121061Z kind version
+2026-12-03T10:26:58.2121814Z kind create cluster --name ci --wait 180s
+2026-12-03T10:26:58.2122620Z kubectl get nodes
+2026-12-03T10:26:58.2156075Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:26:58.2156812Z env:
+2026-12-03T10:26:58.2157421Z   REGISTRY: ghcr.io
+2026-12-03T10:26:58.2158096Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:26:58.2159021Z   PYTHON_VERSION: 3.13
+2026-12-03T10:26:58.2160141Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:26:58.2161666Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:26:58.2163051Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:58.2164529Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:26:58.2165750Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:26:58.2166452Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:26:58.2167572Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:26:58.2168775Z ##[endgroup]
+2026-12-03T10:26:58.9491633Z kind v0.33.0 go1.26.7 linux/amd64
+2026-12-03T10:26:59.3503698Z Creating cluster "ci" ...
+2026-12-03T10:26:59.3647375Z  • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+2026-12-03T10:27:08.7084041Z  ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+2026-12-03T10:27:08.7085820Z  • Preparing nodes 📦   ...
+2026-12-03T10:27:22.5477296Z  ✓ Preparing nodes 📦 
+2026-12-03T10:27:22.5801400Z  • Writing configuration 📜  ...
+2026-12-03T10:27:22.7867770Z  ✓ Writing configuration 📜
+2026-12-03T10:27:22.7869230Z  • Starting control-plane 🕹️  ...
+2026-12-03T10:27:32.3273819Z  ✓ Starting control-plane 🕹️
+2026-12-03T10:27:32.3277937Z  • Installing CNI 🔌  ...
+2026-12-03T10:27:32.6760108Z  ✓ Installing CNI 🔌
+2026-12-03T10:27:32.6760767Z  • Installing StorageClass 💾  ...
+2026-12-03T10:27:33.0920880Z  ✓ Installing StorageClass 💾
+2026-12-03T10:27:33.1399894Z  • Waiting ≤ 3m0s for control-plane = Ready ⏳  ...
+2026-12-03T10:27:51.0227866Z  ✓ Waiting ≤ 3m0s for control-plane = Ready ⏳
+2026-12-03T10:27:51.0239904Z  • Ready after 18s 💚
+2026-12-03T10:27:51.2161793Z Set kubectl context to "kind-ci"
+2026-12-03T10:27:51.2168696Z You can now use your cluster with:
+2026-12-03T10:27:51.2169011Z 
+2026-12-03T10:27:51.2169144Z kubectl cluster-info --context kind-ci
+2026-12-03T10:27:51.2169363Z 
+2026-12-03T10:27:51.2170119Z Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+2026-12-03T10:27:53.9640578Z NAME               STATUS   ROLES           AGE   VERSION
+2026-12-03T10:27:53.9643912Z ci-control-plane   Ready    control-plane   24s   v1.37.0
+2026-12-03T10:27:53.9691008Z ##[group]Run bash scripts/install-kyverno.sh
+2026-12-03T10:27:53.9691348Z bash scripts/install-kyverno.sh
+2026-12-03T10:27:53.9724556Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:27:53.9724832Z env:
+2026-12-03T10:27:53.9725047Z   REGISTRY: ghcr.io
+2026-12-03T10:27:53.9725286Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:27:53.9725530Z   PYTHON_VERSION: 3.13
+2026-12-03T10:27:53.9726010Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:27:53.9726655Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:27:53.9727245Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:27:53.9727835Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:27:53.9728289Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:27:53.9728741Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:27:53.9729204Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:27:53.9729645Z ##[endgroup]
+2026-12-03T10:27:53.9830983Z >> Telechargement de Kyverno v1.19.2
+2026-12-03T10:27:54.2307027Z /tmp/tmp.MDhqjpy4GP/install.yaml: OK
+2026-12-03T10:27:54.2313910Z >> Installation (server-side apply : les CRD depassent la limite des annotations)
+2026-12-03T10:27:58.8797659Z >> Attente de la disponibilite des controleurs Kyverno
+2026-12-03T10:28:23.2177658Z deployment.apps/kyverno-admission-controller condition met
+2026-12-03T10:28:23.3187308Z deployment.apps/kyverno-background-controller condition met
+2026-12-03T10:28:23.4210903Z deployment.apps/kyverno-cleanup-controller condition met
+2026-12-03T10:28:23.5223623Z deployment.apps/kyverno-reports-controller condition met
+2026-12-03T10:28:23.6022538Z NAME                                             READY   STATUS    RESTARTS   AGE
+2026-12-03T10:28:23.6023483Z kyverno-admission-controller-7d999b5798-9l8b6    1/1     Running   0          25s
+2026-12-03T10:28:23.6024261Z kyverno-background-controller-6ccc87f6d9-r6wkk   1/1     Running   0          25s
+2026-12-03T10:28:23.6024946Z kyverno-cleanup-controller-7d875b7bc7-w4gt6      1/1     Running   0          25s
+2026-12-03T10:28:23.6025682Z kyverno-reports-controller-79bd5dfc55-dbch4      1/1     Running   0          25s
+2026-12-03T10:28:23.6147148Z ##[group]Run kubectl apply -f k8s/namespace.yaml
+2026-12-03T10:28:23.6147551Z kubectl apply -f k8s/namespace.yaml
+2026-12-03T10:28:23.6147923Z kubectl apply -f policies/ 2>&1 | grep -v "is deprecated"
+2026-12-03T10:28:23.6148761Z kubectl wait --for=condition=Ready clusterpolicy --all --timeout=120s
+2026-12-03T10:28:23.6149306Z kubectl get clusterpolicy
+2026-12-03T10:28:23.6180330Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:23.6180576Z env:
+2026-12-03T10:28:23.6180774Z   REGISTRY: ghcr.io
+2026-12-03T10:28:23.6180998Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:23.6181247Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:23.6181704Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:23.6182382Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:23.6183071Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:23.6183855Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:23.6184433Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:23.6184659Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:23.6185214Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:23.6185728Z ##[endgroup]
+2026-12-03T10:28:23.7254511Z namespace/notes created
+2026-12-03T10:28:24.0880999Z clusterpolicy.kyverno.io/require-pod-hardening created
+2026-12-03T10:28:24.0901587Z clusterpolicy.kyverno.io/verify-image-signatures created
+2026-12-03T10:28:24.2078586Z Warning: kyverno.io/v1 ClusterPolicy is deprecated and will be removed in a future release; migrate to ValidatingPolicy, MutatingPolicy, GeneratingPolicy or ImageValidatingPolicy (policies.kyverno.io), see https://kyverno.io/docs/guides/migration-to-cel/
+2026-12-03T10:28:24.3153929Z clusterpolicy.kyverno.io/require-pod-hardening condition met
+2026-12-03T10:28:24.4186130Z clusterpolicy.kyverno.io/verify-image-signatures condition met
+2026-12-03T10:28:24.5061206Z Warning: kyverno.io/v1 ClusterPolicy is deprecated and will be removed in a future release; migrate to ValidatingPolicy, MutatingPolicy, GeneratingPolicy or ImageValidatingPolicy (policies.kyverno.io), see https://kyverno.io/docs/guides/migration-to-cel/
+2026-12-03T10:28:24.5108227Z NAME                      ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+2026-12-03T10:28:24.5109891Z require-pod-hardening     true        true         True    1s    Ready
+2026-12-03T10:28:24.5164029Z verify-image-signatures   true        false        True    0s    Ready
+2026-12-03T10:28:24.5375297Z ##[group]Run # namespace "kyverno" : lecture de l'image et de sa signature par Kyverno (policies/) ;
+2026-12-03T10:28:24.5376364Z # namespace "kyverno" : lecture de l'image et de sa signature par Kyverno (policies/) ;
+2026-12-03T10:28:24.5377149Z # namespace "notes"   : telechargement de l'image par le kubelet
+2026-12-03T10:28:24.5377711Z for ns in kyverno notes; do
+2026-12-03T10:28:24.5378287Z   kubectl -n "$ns" create secret docker-registry ghcr-pull \
+2026-12-03T10:28:24.5417408Z     --docker-server=ghcr.io --docker-username="$GITHUB_ACTOR" --docker-***
+2026-12-03T10:28:24.5418061Z done
+2026-12-03T10:28:24.5539567Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:24.5540006Z env:
+2026-12-03T10:28:24.5540318Z   REGISTRY: ghcr.io
+2026-12-03T10:28:24.5540703Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:24.5541099Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:24.5541837Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:24.5543008Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:24.5543963Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:24.5544959Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:24.5546083Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:24.5546446Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:24.5547161Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:24.5591550Z   REGISTRY_TOKEN: ***
+2026-12-03T10:28:24.5591972Z ##[endgroup]
+2026-12-03T10:28:24.7007908Z secret/ghcr-pull created
+2026-12-03T10:28:24.7806337Z secret/ghcr-pull created
+2026-12-03T10:28:24.7899119Z ##[group]Run sed -E 's#^( *image: ).*#\1docker.io/library/nginx:1.27#' k8s/deployment.yaml > /tmp/unsigned.yaml
+2026-12-03T10:28:24.7900258Z sed -E 's#^( *image: ).*#\1docker.io/library/nginx:1.27#' k8s/deployment.yaml > /tmp/unsigned.yaml
+2026-12-03T10:28:24.7901024Z if kubectl apply -f /tmp/unsigned.yaml > /tmp/unsigned.out 2>&1; then
+2026-12-03T10:28:24.7901558Z   cat /tmp/unsigned.out
+2026-12-03T10:28:24.7902025Z   echo "ECHEC : une image non signee a ete acceptee !" >&2
+2026-12-03T10:28:24.7902508Z   exit 1
+2026-12-03T10:28:24.7902807Z fi
+2026-12-03T10:28:24.7903099Z cat /tmp/unsigned.out
+2026-12-03T10:28:24.7903531Z grep -q "no signatures found" /tmp/unsigned.out
+2026-12-03T10:28:24.7904094Z echo "OK : deploiement refuse (signature Cosign absente)."
+2026-12-03T10:28:24.7946119Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:24.7946380Z env:
+2026-12-03T10:28:24.7946641Z   REGISTRY: ghcr.io
+2026-12-03T10:28:24.7946957Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:24.7947245Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:24.7947805Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:24.7948916Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:24.7949630Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:24.7950342Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:24.7950865Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:24.7951196Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:24.7951720Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:24.7952192Z ##[endgroup]
+2026-12-03T10:28:25.3029915Z Error from server: error when creating "/tmp/unsigned.yaml": admission webhook "mutate.kyverno.svc-fail" denied the request: 
+2026-12-03T10:28:25.3030963Z 
+2026-12-03T10:28:25.3031498Z resource Deployment/notes/notes-api was blocked due to the following policies 
+2026-12-03T10:28:25.3032089Z 
+2026-12-03T10:28:25.3032340Z verify-image-signatures:
+2026-12-03T10:28:25.3033267Z   autogen-require-cosign-signature: 'failed to verify image docker.io/library/nginx:1.27: .attestors[0].entries[0].keys: no signatures found'
+2026-12-03T10:28:25.3051814Z OK : deploiement refuse (signature Cosign absente).
+2026-12-03T10:28:25.3097534Z ##[group]Run bash scripts/render-manifests.sh "$IMAGE" rendered
+2026-12-03T10:28:25.3098190Z bash scripts/render-manifests.sh "$IMAGE" rendered
+2026-12-03T10:28:25.3163056Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:25.3163379Z env:
+2026-12-03T10:28:25.3163627Z   REGISTRY: ghcr.io
+2026-12-03T10:28:25.3163944Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:25.3164306Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:25.3164996Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:25.3166024Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:25.3166733Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:25.3167339Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:25.3167973Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:25.3168231Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:25.3168950Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:25.3169380Z ##[endgroup]
+2026-12-03T10:28:25.3329949Z 36:          image: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:25.3363365Z ##[group]Run sed -E 's/privileged: false/privileged: true/; s/allowPrivilegeEscalation: false/allowPrivilegeEscalation: true/' \
+2026-12-03T10:28:25.3364175Z sed -E 's/privileged: false/privileged: true/; s/allowPrivilegeEscalation: false/allowPrivilegeEscalation: true/' \
+2026-12-03T10:28:25.3364706Z   rendered/deployment.yaml > /tmp/privileged.yaml
+2026-12-03T10:28:25.3365109Z if kubectl apply -f /tmp/privileged.yaml > /tmp/privileged.out 2>&1; then
+2026-12-03T10:28:25.3365484Z   cat /tmp/privileged.out
+2026-12-03T10:28:25.3365773Z   echo "ECHEC : un Pod privilegie a ete accepte !" >&2
+2026-12-03T10:28:25.3366061Z   exit 1
+2026-12-03T10:28:25.3366420Z fi
+2026-12-03T10:28:25.3366746Z cat /tmp/privileged.out
+2026-12-03T10:28:25.3367043Z grep -q "require-pod-hardening" /tmp/privileged.out
+2026-12-03T10:28:25.3367472Z echo "OK : deploiement refuse (regle de durcissement : mode privilegie interdit)."
+2026-12-03T10:28:25.3399406Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:25.3399737Z env:
+2026-12-03T10:28:25.3400001Z   REGISTRY: ghcr.io
+2026-12-03T10:28:25.3400320Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:25.3400697Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:25.3401395Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:25.3402452Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:25.3403341Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:25.3404189Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:25.3404816Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:25.3405099Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:25.3405753Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:25.3407212Z ##[endgroup]
+2026-12-03T10:28:26.0616896Z Warning: would violate PodSecurity "restricted:latest": privileged (container "notes-api" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "notes-api" must set securityContext.allowPrivilegeEscalation=false)
+2026-12-03T10:28:26.0619418Z Error from server: error when creating "/tmp/privileged.yaml": admission webhook "validate.kyverno.svc-fail" denied the request: 
+2026-12-03T10:28:26.0623045Z 
+2026-12-03T10:28:26.0623671Z resource Deployment/notes/notes-api was blocked due to the following policies 
+2026-12-03T10:28:26.0624166Z 
+2026-12-03T10:28:26.0624424Z require-pod-hardening:
+2026-12-03T10:28:26.0625932Z   autogen-disallow-privilege-escalation: 'validation error: Escalade de privileges interdite : allowPrivilegeEscalation doit etre false. rule autogen-disallow-privilege-escalation failed at path /spec/template/spec/containers/0/securityContext/allowPrivilegeEscalation/'
+2026-12-03T10:28:26.0628824Z   autogen-disallow-privileged: 'validation error: Mode privilegie interdit : securityContext.privileged doit etre false. rule autogen-disallow-privileged failed at path /spec/template/spec/containers/0/securityContext/privileged/'
+2026-12-03T10:28:26.0638003Z OK : deploiement refuse (regle de durcissement : mode privilegie interdit).
+2026-12-03T10:28:26.0673112Z ##[group]Run kubectl apply -f rendered/serviceaccount.yaml -f rendered/networkpolicy.yaml -f rendered/service.yaml
+2026-12-03T10:28:26.0673828Z kubectl apply -f rendered/serviceaccount.yaml -f rendered/networkpolicy.yaml -f rendered/service.yaml
+2026-12-03T10:28:26.0674383Z docker run --rm -e SOPS_AGE_KEY -v "$PWD:/repo:ro" -w /repo "$SOPS_IMAGE" \
+2026-12-03T10:28:26.0674825Z   decrypt secrets/notes-api-secret.enc.yaml | kubectl apply -f -
+2026-12-03T10:28:26.0705530Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:26.0705777Z env:
+2026-12-03T10:28:26.0705961Z   REGISTRY: ghcr.io
+2026-12-03T10:28:26.0706183Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:26.0706434Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:26.0706872Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:26.0707620Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:26.0708356Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:26.0709167Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:26.0709722Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:26.0709947Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:26.0710478Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:26.0711605Z   SOPS_AGE_KEY: ***
+2026-12-03T10:28:26.0711861Z ##[endgroup]
+2026-12-03T10:28:26.2444057Z serviceaccount/notes-api created
+2026-12-03T10:28:26.2493110Z networkpolicy.networking.k8s.io/default-deny-all created
+2026-12-03T10:28:26.2543529Z networkpolicy.networking.k8s.io/allow-notes-api-ingress created
+2026-12-03T10:28:26.2597014Z networkpolicy.networking.k8s.io/allow-dns-egress created
+2026-12-03T10:28:26.2704126Z service/notes-api created
+2026-12-03T10:28:26.3121367Z Unable to find image 'ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea' locally
+2026-12-03T10:28:26.5065309Z ghcr.io/getsops/sops@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea: Pulling from getsops/sops
+2026-12-03T10:28:26.7544492Z 294d4ed49fd1: Pulling fs layer
+2026-12-03T10:28:26.7545945Z 8e9f632b9c06: Pulling fs layer
+2026-12-03T10:28:26.7546687Z 55afa1ecc21d: Pulling fs layer
+2026-12-03T10:28:27.0238924Z 8e9f632b9c06: Download complete
+2026-12-03T10:28:27.0240761Z 55afa1ecc21d: Download complete
+2026-12-03T10:28:27.2169111Z 294d4ed49fd1: Download complete
+2026-12-03T10:28:27.2235661Z 55afa1ecc21d: Pull complete
+2026-12-03T10:28:28.5160750Z 8e9f632b9c06: Pull complete
+2026-12-03T10:28:28.8522395Z 294d4ed49fd1: Pull complete
+2026-12-03T10:28:28.8523268Z Digest: sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:28.8526770Z Status: Downloaded newer image for ghcr.io/getsops/sops@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:34.5930858Z secret/notes-api-secret created
+2026-12-03T10:28:34.6014054Z ##[group]Run kubectl apply -f rendered/deployment.yaml 2>&1 | grep -v "is deprecated"
+2026-12-03T10:28:34.6014953Z kubectl apply -f rendered/deployment.yaml 2>&1 | grep -v "is deprecated"
+2026-12-03T10:28:34.6015694Z kubectl -n notes rollout status deployment/notes-api --timeout=240s
+2026-12-03T10:28:34.6016336Z kubectl -n notes get pods -o wide
+2026-12-03T10:28:34.6058367Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:34.6058951Z env:
+2026-12-03T10:28:34.6059238Z   REGISTRY: ghcr.io
+2026-12-03T10:28:34.6059567Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:34.6059946Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:34.6060664Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:34.6061997Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:34.6062963Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:34.6064027Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:34.6064756Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:34.6065091Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:34.6065789Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:34.6066500Z ##[endgroup]
+2026-12-03T10:28:34.7066447Z deployment.apps/notes-api created
+2026-12-03T10:28:34.9063425Z Waiting for deployment spec update to be observed...
+2026-12-03T10:28:34.9064490Z Waiting for deployment "notes-api" rollout to finish: 0 out of 1 new replicas have been updated...
+2026-12-03T10:28:35.3225358Z Waiting for deployment "notes-api" rollout to finish: 0 of 1 updated replicas are available...
+2026-12-03T10:28:44.6153900Z deployment "notes-api" successfully rolled out
+2026-12-03T10:28:44.6743170Z NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+2026-12-03T10:28:44.6744381Z notes-api-666c796c98-6qhrh   1/1     Running   0          9s    10.244.0.9   ci-control-plane   <none>           <none>
+2026-12-03T10:28:44.6819192Z ##[group]Run mkdir -p ci-reports
+2026-12-03T10:28:44.6819673Z mkdir -p ci-reports
+2026-12-03T10:28:44.6820002Z {
+2026-12-03T10:28:44.6820370Z   echo "== Pods =="; kubectl -n notes get pods -o wide
+2026-12-03T10:28:44.6820994Z   echo; echo "== Image executee (digest verifie, impose par Kyverno) =="
+2026-12-03T10:28:44.6821813Z   kubectl -n notes get pods -o jsonpath='{range .items[*]}{.metadata.name}{"  "}{.spec.containers[0].image}{"\n"}{end}'
+2026-12-03T10:28:44.6822669Z   echo; echo "== Politiques Kyverno =="; kubectl get clusterpolicy
+2026-12-03T10:28:44.6823202Z   echo; echo "== Test de l'API =="
+2026-12-03T10:28:44.6823595Z } | tee ci-reports/deploy.txt
+2026-12-03T10:28:44.6824066Z kubectl -n notes port-forward svc/notes-api 8080:80 >/tmp/pf.log 2>&1 &
+2026-12-03T10:28:44.6824604Z sleep 4
+2026-12-03T10:28:44.6825067Z curl -fsS http://127.0.0.1:8080/healthz | tee -a ci-reports/deploy.txt
+2026-12-03T10:28:44.6825698Z echo | tee -a ci-reports/deploy.txt
+2026-12-03T10:28:44.6826283Z code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/admin/stats)"
+2026-12-03T10:28:44.6827083Z echo "GET /api/admin/stats sans cle -> HTTP ${code} (attendu : 401)" | tee -a ci-reports/deploy.txt
+2026-12-03T10:28:44.6827698Z test "$code" = "401"
+2026-12-03T10:28:44.6869149Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:28:44.6869739Z env:
+2026-12-03T10:28:44.6870227Z   REGISTRY: ghcr.io
+2026-12-03T10:28:44.6870603Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:44.6871202Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:44.6872137Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:44.6873598Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:44.6874734Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:44.6876258Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:44.6877100Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:44.6877429Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:44.6878256Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:44.6879375Z ##[endgroup]
+2026-12-03T10:28:44.7159402Z == Pods ==
+2026-12-03T10:28:44.7776982Z NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+2026-12-03T10:28:44.7778116Z notes-api-666c796c98-6qhrh   1/1     Running   0          9s    10.244.0.9   ci-control-plane   <none>           <none>
+2026-12-03T10:28:44.7814323Z 
+2026-12-03T10:28:44.7816089Z == Image executee (digest verifie, impose par Kyverno) ==
+2026-12-03T10:28:44.8375958Z notes-api-666c796c98-6qhrh  ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:44.8407258Z 
+2026-12-03T10:28:44.8408054Z == Politiques Kyverno ==
+2026-12-03T10:28:44.9040319Z Warning: kyverno.io/v1 ClusterPolicy is deprecated and will be removed in a future release; migrate to ValidatingPolicy, MutatingPolicy, GeneratingPolicy or ImageValidatingPolicy (policies.kyverno.io), see https://kyverno.io/docs/guides/migration-to-cel/
+2026-12-03T10:28:44.9053113Z NAME                      ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+2026-12-03T10:28:44.9083260Z require-pod-hardening     true        true         True    21s   Ready
+2026-12-03T10:28:44.9092798Z verify-image-signatures   true        false        True    20s   Ready
+2026-12-03T10:28:44.9168322Z 
+2026-12-03T10:28:44.9329912Z == Test de l'API ==
+2026-12-03T10:28:48.9433640Z {"status":"ok"}
+2026-12-03T10:28:48.9471360Z 
+2026-12-03T10:28:48.9606227Z GET /api/admin/stats sans cle -> HTTP 401 (attendu : 401)
+2026-12-03T10:28:48.9674756Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T10:28:48.9675128Z with:
+2026-12-03T10:28:48.9675328Z   name: rapport-deploiement
+2026-12-03T10:28:48.9675561Z   path: ci-reports/
+2026-12-03T10:28:48.9675761Z   if-no-files-found: ignore
+2026-12-03T10:28:48.9675974Z   compression-level: 6
+2026-12-03T10:28:48.9676181Z   overwrite: false
+2026-12-03T10:28:48.9676383Z   include-hidden-files: false
+2026-12-03T10:28:48.9676605Z   archive: true
+2026-12-03T10:28:48.9676804Z env:
+2026-12-03T10:28:48.9676974Z   REGISTRY: ghcr.io
+2026-12-03T10:28:48.9677191Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:28:48.9677434Z   PYTHON_VERSION: 3.13
+2026-12-03T10:28:48.9677877Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:28:48.9679008Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:28:48.9679678Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:28:48.9680333Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:28:48.9680780Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:28:48.9681015Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:28:48.9681450Z   IMAGE: ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:28:48.9681896Z ##[endgroup]
+2026-12-03T10:28:49.1149863Z With the provided path, there will be 1 file uploaded
+2026-12-03T10:28:49.1179247Z Artifact name is valid!
+2026-12-03T10:28:49.1190426Z Root directory input is valid!
+2026-12-03T10:28:49.6219215Z Uploading artifact: rapport-deploiement.zip
+2026-12-03T10:28:49.6255822Z Beginning upload of artifact content to blob storage
+2026-12-03T10:28:49.7173821Z Uploaded bytes 595
+2026-12-03T10:28:49.7343374Z Finished uploading artifact content to blob storage!
+2026-12-03T10:28:49.7344767Z SHA256 digest of uploaded artifact is 78d547332ddfdc789a4ac369d26058a00a11c876ca5aeb979e27d10e787d811a
+2026-12-03T10:28:49.7345639Z Finalizing artifact upload
+2026-12-03T10:28:50.1369357Z Artifact rapport-deploiement successfully finalized. Artifact ID 15709730378
+2026-12-03T10:28:50.1370624Z Artifact rapport-deploiement has been successfully uploaded! Final size is 595 bytes. Artifact ID is 15709730378
+2026-12-03T10:28:50.1373810Z Artifact download URL: https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47085652932/artifacts/15709730378
+2026-12-03T10:28:50.1601999Z Post job cleanup.
+2026-12-03T10:28:50.2562974Z [command]/usr/bin/git version
+2026-12-03T10:28:50.2630910Z git version 2.56.1
+2026-12-03T10:28:50.2694024Z Temporarily overriding HOME='/home/runner/work/_temp/4bb65063-5cc7-4d57-aaf3-88a2f173f564' before making global git config changes
+2026-12-03T10:28:50.2701014Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:28:50.2704294Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:28:50.2778812Z Removing SSH command configuration
+2026-12-03T10:28:50.2794945Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:28:50.2869272Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:28:50.3286543Z Removing HTTP extra header
+2026-12-03T10:28:50.3287709Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:28:50.3352005Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:28:50.4022220Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:28:50.4042899Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:28:50.4071019Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:28:50.4746767Z Cleaning up orphan processes
+2026-12-03T10:28:50.5493660Z Terminate orphan process: pid (10559) (kubectl)

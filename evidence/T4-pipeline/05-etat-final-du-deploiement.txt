@@ -1,0 +1,16 @@
+== Pods ==
+NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+notes-api-666c796c98-6qhrh   1/1     Running   0          9s    10.244.0.9   ci-control-plane   <none>           <none>
+
+== Image executee (digest verifie, impose par Kyverno) ==
+notes-api-666c796c98-6qhrh  ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+
+== Politiques Kyverno ==
+NAME                      ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+require-pod-hardening     true        true         True    21s   Ready
+verify-image-signatures   true        false        True    20s   Ready
+
+== Test de l'API ==
+{"status":"ok"}
+
+GET /api/admin/stats sans cle -> HTTP 401 (attendu : 401)

@@ -1,0 +1,13 @@
+$ gh api repos/YassineDHML/tp4-devsecops-supply-chain/branches/main/protection
+{"allow_deletions":false,"allow_force_pushes":false,"linear_history":true,"required_status_checks":["Security gate"],"strict":true}
+
+$ gh api repos/YassineDHML/tp4-devsecops-supply-chain/environments/release   # environnement protege
+{"deployment_branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"release"}
+
+$ gh api repos/YassineDHML/tp4-devsecops-supply-chain/environments/release/deployment-branch-policies
+{"name":"main","type":"branch"}
+
+$ gh secret list --env release   # noms uniquement : les valeurs ne sont jamais lisibles
+COSIGN_PASSWORD	2026-12-03T10:06:52Z
+COSIGN_PRIVATE_KEY	2026-12-03T10:06:51Z
+SOPS_AGE_KEY	2026-12-03T10:06:53Z

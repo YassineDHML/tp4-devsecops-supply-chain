@@ -1,0 +1,19 @@
+$ git diff
+diff --git a/k8s/deployment.yaml b/k8s/deployment.yaml
+index ad6c853..f8fb028 100644
+--- a/k8s/deployment.yaml
++++ b/k8s/deployment.yaml
+@@ -41,3 +41,3 @@ spec:
+           securityContext:
+-            privileged: false
++            privileged: true
+             allowPrivilegeEscalation: false
+$ bash scripts/iac-scan.sh k8s ci-reports
+Tests: 22 (SUCCESSES: 21, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+KSV-0017 (HIGH): Container 'notes-api' of Deployment 'notes-api' should set 'securityContext.privileged' to false
+Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.
+Passed checks: 91, Failed checks: 1, Skipped checks: 0
+Check: CKV_K8S_16: "Container should not be privileged"
+	FAILED for resource: Deployment.notes.notes-api
+SCAN IaC : ECHEC (manifestes non conformes) -> le pipeline doit s'arreter ici.

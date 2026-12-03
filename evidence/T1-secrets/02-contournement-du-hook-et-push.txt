@@ -1,0 +1,9 @@
+$ git commit --no-verify -m "Ajout de la configuration cloud (hook contourne)"
+[test/t1-secret-leak 0b49de4] Ajout de la configuration cloud (hook contourne)
+ 1 file changed, 4 insertions(+)
+ create mode 100644 app/cloud_config.py
+$ git push -u origin test/t1-secret-leak
+remote: 
+To https://github.com/YassineDHML/tp4-devsecops-supply-chain.git
+ * [new branch]      test/t1-secret-leak -> test/t1-secret-leak
+branch 'test/t1-secret-leak' set up to track 'origin/test/t1-secret-leak'.

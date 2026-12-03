@@ -1,0 +1,17 @@
+### Import 3 : rapports de la CI (run 47085652932, branche main, depot corrige)
+>> Secrets (Gitleaks)  <-  .tools/tmp/ci-reports/gitleaks.json
+   OK : test #13, 0 alerte(s) dans le test
+>> IaC (Trivy config)  <-  .tools/tmp/ci-reports/trivy-config.json
+   OK : test #14, 1 alerte(s) dans le test
+>> IaC (Checkov)  <-  .tools/tmp/ci-reports/checkov.json
+   OK : test #15, 0 alerte(s) dans le test
+>> Image (Trivy)  <-  .tools/tmp/ci-reports/trivy-image.json
+   OK : test #16, 0 alerte(s) dans le test
+>> SAST (Bandit)  <-  .tools/tmp/ci-reports/bandit.json
+   OK : test #17, 0 alerte(s) dans le test
+>> SCA (pip-audit)  <-  .tools/tmp/ci-reports/pip-audit.json
+   OK : test #18, 0 alerte(s) dans le test
+>> SBOM (Syft, CycloneDX)  <-  .tools/tmp/ci-reports/sbom.cdx.json
+   OK : test #19, 0 alerte(s) dans le test
+
+Import DefectDojo : 7 rapport(s) envoye(s), 0 echec(s).

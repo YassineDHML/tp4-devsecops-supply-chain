@@ -1,0 +1,337 @@
+2026-12-03T10:10:18.6025685Z Current runner version: '2.338.2'
+2026-12-03T10:10:18.6103022Z ##[group]Runner Image Provisioner
+2026-12-03T10:10:18.6104198Z Hosted Compute Agent
+2026-12-03T10:10:18.6104894Z Version: 20261111.635
+2026-12-03T10:10:18.6105800Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T10:10:18.6106726Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T10:10:18.6108342Z Worker ID: {17d622a9-f548-43f9-9701-e0dbe92c0a7a}
+2026-12-03T10:10:18.6109369Z Region: eastus2
+2026-12-03T10:10:18.6110019Z Cloud: Azure
+2026-12-03T10:10:18.6110761Z ##[endgroup]
+2026-12-03T10:10:18.6112491Z ##[group]Operating System
+2026-12-03T10:10:18.6113345Z Ubuntu
+2026-12-03T10:10:18.6114054Z 26.04.1
+2026-12-03T10:10:18.6114691Z LTS
+2026-12-03T10:10:18.6115415Z ##[endgroup]
+2026-12-03T10:10:18.6116100Z ##[group]Runner Image
+2026-12-03T10:10:18.6124832Z Image: ubuntu-26.04
+2026-12-03T10:10:18.6125832Z Version: 20261122.9.1
+2026-12-03T10:10:18.6127350Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-03T10:10:18.6129613Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-03T10:10:18.6130901Z ##[endgroup]
+2026-12-03T10:10:18.6132262Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T10:10:18.6134875Z Contents: read
+2026-12-03T10:10:18.6135627Z Metadata: read
+2026-12-03T10:10:18.6136353Z ##[endgroup]
+2026-12-03T10:10:18.6139168Z Secret source: Actions
+2026-12-03T10:10:18.6140305Z Cache mode: write
+2026-12-03T10:10:18.6141211Z Prepare workflow directory
+2026-12-03T10:10:18.7072976Z Prepare all required actions
+2026-12-03T10:10:18.7252800Z Getting action download info
+2026-12-03T10:10:19.0099457Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T10:10:19.1338188Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T10:10:19.3101800Z Complete job name: Scan IaC (Trivy config + Checkov)
+2026-12-03T10:10:19.3827657Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T10:10:19.3828655Z with:
+2026-12-03T10:10:19.3829061Z   persist-credentials: false
+2026-12-03T10:10:19.3829596Z   repository: YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:10:19.3833367Z   token: ***
+2026-12-03T10:10:19.3833759Z   ssh-strict: true
+2026-12-03T10:10:19.3834157Z   ssh-user: git
+2026-12-03T10:10:19.3834532Z   clean: true
+2026-12-03T10:10:19.3834926Z   sparse-checkout-cone-mode: true
+2026-12-03T10:10:19.3835386Z   fetch-depth: 1
+2026-12-03T10:10:19.3835776Z   fetch-tags: false
+2026-12-03T10:10:19.3836172Z   show-progress: true
+2026-12-03T10:10:19.3836586Z   lfs: false
+2026-12-03T10:10:19.3837075Z   submodules: false
+2026-12-03T10:10:19.3837479Z   set-safe-directory: true
+2026-12-03T10:10:19.3837924Z   allow-unsafe-pr-checkout: false
+2026-12-03T10:10:19.3838542Z env:
+2026-12-03T10:10:19.3838904Z   REGISTRY: ghcr.io
+2026-12-03T10:10:19.3839346Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:10:19.3839839Z   PYTHON_VERSION: 3.13
+2026-12-03T10:10:19.3840705Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:10:19.3841876Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:10:19.3842958Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:10:19.3844081Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:10:19.3844916Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:10:19.3845349Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:10:19.3845822Z ##[endgroup]
+2026-12-03T10:10:19.6542702Z Syncing repository: YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:10:19.6545359Z ##[group]Getting Git version info
+2026-12-03T10:10:19.6546692Z Working directory is '/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain'
+2026-12-03T10:10:19.6549143Z [command]/usr/bin/git version
+2026-12-03T10:10:19.6580696Z git version 2.56.1
+2026-12-03T10:10:19.6609445Z ##[endgroup]
+2026-12-03T10:10:19.6616337Z Temporarily overriding HOME='/home/runner/work/_temp/6dc1de4c-1ddb-41fe-b78c-70201758da31' before making global git config changes
+2026-12-03T10:10:19.6618653Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:10:19.6620759Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:10:19.6672310Z Deleting the contents of '/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain'
+2026-12-03T10:10:19.6685071Z ##[group]Determining repository object format
+2026-12-03T10:10:19.6707141Z ##[endgroup]
+2026-12-03T10:10:19.6708339Z ##[group]Initializing the repository
+2026-12-03T10:10:19.6709835Z [command]/usr/bin/git init /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:10:19.7842606Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T10:10:19.7844698Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T10:10:19.7846215Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T10:10:19.7847923Z hint: call:
+2026-12-03T10:10:19.7848712Z hint:
+2026-12-03T10:10:19.7849610Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T10:10:19.7850634Z hint:
+2026-12-03T10:10:19.7851555Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T10:10:19.7853049Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T10:10:19.7854245Z hint:
+2026-12-03T10:10:19.7854949Z hint: 	git branch -m <name>
+2026-12-03T10:10:19.7855762Z hint:
+2026-12-03T10:10:19.7857018Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T10:10:19.7859415Z Initialized empty Git repository in /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/
+2026-12-03T10:10:19.7863172Z [command]/usr/bin/git remote add origin https://github.com/YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:10:19.7865633Z ##[endgroup]
+2026-12-03T10:10:19.7867210Z ##[group]Disabling automatic garbage collection
+2026-12-03T10:10:19.7868502Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T10:10:19.7872589Z ##[endgroup]
+2026-12-03T10:10:19.7874130Z ##[group]Setting up auth
+2026-12-03T10:10:19.7875136Z Removing SSH command configuration
+2026-12-03T10:10:19.7876340Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:10:19.7879857Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:10:19.7909762Z Removing HTTP extra header
+2026-12-03T10:10:19.7916524Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:10:19.7949943Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:10:19.8221992Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:10:19.8230199Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:10:19.8261369Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:10:19.8602084Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T10:10:19.8608883Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path /home/runner/work/_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:19.8622745Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:19.8654852Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:19.8694862Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:19.8720921Z ##[endgroup]
+2026-12-03T10:10:19.8722535Z ##[group]Fetching the repository
+2026-12-03T10:10:19.8727944Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a0bdf4a4d246a377fe1afc404b3ab51617cdf7ba:refs/remotes/origin/test/t2-privileged
+2026-12-03T10:10:20.1711091Z From https://github.com/YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:10:20.1718722Z  * [new ref]         a0bdf4a4d246a377fe1afc404b3ab51617cdf7ba -> origin/test/t2-privileged
+2026-12-03T10:10:20.1722697Z [command]/usr/bin/git branch --list --remote origin/test/t2-privileged
+2026-12-03T10:10:20.1724309Z   origin/test/t2-privileged
+2026-12-03T10:10:20.1727480Z [command]/usr/bin/git rev-parse refs/remotes/origin/test/t2-privileged
+2026-12-03T10:10:20.1729251Z a0bdf4a4d246a377fe1afc404b3ab51617cdf7ba
+2026-12-03T10:10:20.1732589Z ##[endgroup]
+2026-12-03T10:10:20.1734876Z ##[group]Determining the checkout info
+2026-12-03T10:10:20.1736809Z ##[endgroup]
+2026-12-03T10:10:20.1738348Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T10:10:20.1741297Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T10:10:20.1743864Z ##[group]Checking out the ref
+2026-12-03T10:10:20.1745169Z [command]/usr/bin/git checkout --progress --force -B test/t2-privileged refs/remotes/origin/test/t2-privileged
+2026-12-03T10:10:20.1747238Z Switched to a new branch 'test/t2-privileged'
+2026-12-03T10:10:20.1761865Z branch 'test/t2-privileged' set up to track 'origin/test/t2-privileged'.
+2026-12-03T10:10:20.1765830Z ##[endgroup]
+2026-12-03T10:10:20.1809351Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T10:10:20.1835629Z a0bdf4a4d246a377fe1afc404b3ab51617cdf7ba
+2026-12-03T10:10:20.1848200Z ##[group]Removing auth
+2026-12-03T10:10:20.1850030Z Removing SSH command configuration
+2026-12-03T10:10:20.1852808Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:10:20.1885657Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:10:20.2139418Z Removing HTTP extra header
+2026-12-03T10:10:20.2143416Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:10:20.2183802Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:10:20.2433390Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:10:20.2436446Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:10:20.2458900Z includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path
+2026-12-03T10:10:20.2470159Z includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path
+2026-12-03T10:10:20.2472652Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:10:20.2474210Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:10:20.2479798Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path
+2026-12-03T10:10:20.2507368Z /home/runner/work/_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:20.2518939Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9935451c\-eaa3\-45c7\-a02c\-ee141fadb130\.config
+2026-12-03T10:10:20.2569831Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path
+2026-12-03T10:10:20.2590245Z /home/runner/work/_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:20.2600604Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9935451c\-eaa3\-45c7\-a02c\-ee141fadb130\.config
+2026-12-03T10:10:20.3092482Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:10:20.3123061Z /github/runner_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:20.3147858Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9935451c\-eaa3\-45c7\-a02c\-ee141fadb130\.config
+2026-12-03T10:10:20.3173555Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:10:20.3201274Z /github/runner_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config
+2026-12-03T10:10:20.3213166Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9935451c\-eaa3\-45c7\-a02c\-ee141fadb130\.config
+2026-12-03T10:10:20.3259730Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:10:20.3513088Z Removing credentials config '/home/runner/work/_temp/git-credentials-9935451c-eaa3-45c7-a02c-ee141fadb130.config'
+2026-12-03T10:10:20.3522906Z ##[endgroup]
+2026-12-03T10:10:20.3755558Z ##[group]Run bash scripts/iac-scan.sh k8s ci-reports
+2026-12-03T10:10:20.3757161Z bash scripts/iac-scan.sh k8s ci-reports
+2026-12-03T10:10:20.3791860Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:10:20.3792771Z env:
+2026-12-03T10:10:20.3793457Z   REGISTRY: ghcr.io
+2026-12-03T10:10:20.3794296Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:10:20.3795284Z   PYTHON_VERSION: 3.13
+2026-12-03T10:10:20.3797192Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:10:20.3799932Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:10:20.3802388Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:10:20.3804953Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:10:20.3806964Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:10:20.3807881Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:10:20.3808821Z ##[endgroup]
+2026-12-03T10:10:20.3940264Z ==============================================================
+2026-12-03T10:10:20.3942732Z  Trivy config : echec si severite HIGH ou CRITICAL  (cible : k8s)
+2026-12-03T10:10:20.3944785Z ==============================================================
+2026-12-03T10:10:20.5706004Z Unable to find image 'aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36' locally
+2026-12-03T10:10:20.8737433Z docker.io/aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36: Pulling from aquasec/trivy
+2026-12-03T10:10:20.9929350Z 82ef52dae778: Pulling fs layer
+2026-12-03T10:10:20.9930984Z 80797454ceb7: Pulling fs layer
+2026-12-03T10:10:20.9932260Z 7bf7b88f0919: Pulling fs layer
+2026-12-03T10:10:20.9933483Z 7b229517ed22: Pulling fs layer
+2026-12-03T10:10:21.0784436Z 80797454ceb7: Download complete
+2026-12-03T10:10:21.2340459Z 44136fa355b3: Already exists
+2026-12-03T10:10:21.3740997Z 7b229517ed22: Download complete
+2026-12-03T10:10:21.3742591Z 27bf9a932b2a: Download complete
+2026-12-03T10:10:21.3769339Z 82ef52dae778: Download complete
+2026-12-03T10:10:21.3797966Z 084a5154a399: Download complete
+2026-12-03T10:10:21.7808409Z 7b229517ed22: Pull complete
+2026-12-03T10:10:22.0745721Z 7bf7b88f0919: Download complete
+2026-12-03T10:10:22.1759426Z 82ef52dae778: Pull complete
+2026-12-03T10:10:22.8743736Z 80797454ceb7: Pull complete
+2026-12-03T10:10:22.8774091Z 7bf7b88f0919: Pull complete
+2026-12-03T10:10:22.8840150Z Digest: sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:10:22.8843999Z Status: Downloaded newer image for aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:10:32.7728551Z 
+2026-12-03T10:10:32.7729164Z Report Summary
+2026-12-03T10:10:32.7729534Z 
+2026-12-03T10:10:32.7730071Z ┌─────────────────────┬────────────┬───────────────────┐
+2026-12-03T10:10:32.7740820Z │       Target        │    Type    │ Misconfigurations │
+2026-12-03T10:10:32.7757679Z ├─────────────────────┼────────────┼───────────────────┤
+2026-12-03T10:10:32.7777069Z │ deployment.yaml     │ kubernetes │         1         │
+2026-12-03T10:10:32.7777749Z ├─────────────────────┼────────────┼───────────────────┤
+2026-12-03T10:10:32.7797575Z │ namespace.yaml      │ kubernetes │         0         │
+2026-12-03T10:10:32.7815630Z ├─────────────────────┼────────────┼───────────────────┤
+2026-12-03T10:10:32.7818347Z │ networkpolicy.yaml  │ kubernetes │         0         │
+2026-12-03T10:10:32.7827703Z ├─────────────────────┼────────────┼───────────────────┤
+2026-12-03T10:10:32.7828468Z │ service.yaml        │ kubernetes │         0         │
+2026-12-03T10:10:32.7829322Z ├─────────────────────┼────────────┼───────────────────┤
+2026-12-03T10:10:32.7840585Z │ serviceaccount.yaml │ kubernetes │         0         │
+2026-12-03T10:10:32.7841457Z └─────────────────────┴────────────┴───────────────────┘
+2026-12-03T10:10:32.7948486Z Legend:
+2026-12-03T10:10:32.7949141Z - '-': Not scanned
+2026-12-03T10:10:32.7949517Z - '0': Clean (no security findings detected)
+2026-12-03T10:10:32.7949946Z 
+2026-12-03T10:10:32.7949954Z 
+2026-12-03T10:10:32.7950084Z deployment.yaml (kubernetes)
+2026-12-03T10:10:32.7950491Z ============================
+2026-12-03T10:10:32.7950818Z Tests: 22 (SUCCESSES: 21, FAILURES: 1)
+2026-12-03T10:10:32.7951299Z Failures: 1 (HIGH: 1, CRITICAL: 0)
+2026-12-03T10:10:32.7951512Z 
+2026-12-03T10:10:32.7951951Z KSV-0017 (HIGH): Container 'notes-api' of Deployment 'notes-api' should set 'securityContext.privileged' to false
+2026-12-03T10:10:32.7952944Z ════════════════════════════════════════
+2026-12-03T10:10:32.7954066Z Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.
+2026-12-03T10:10:32.7954804Z 
+2026-12-03T10:10:32.7955056Z See https://avd.aquasec.com/misconfig/ksv-0017
+2026-12-03T10:10:32.7955448Z ────────────────────────────────────────
+2026-12-03T10:10:32.7955686Z  deployment.yaml:32-79
+2026-12-03T10:10:32.7955927Z ────────────────────────────────────────
+2026-12-03T10:10:32.7956302Z   32 ┌         - name: notes-api
+2026-12-03T10:10:32.7956699Z   33 │           # Reference IMMUABLE (digest SHA-256), jamais ":latest". Le digest ci-dessous
+2026-12-03T10:10:32.7957572Z   34 │           # est remplace par celui de l'image construite et signee par la CI
+2026-12-03T10:10:32.7958254Z   35 │           # (scripts/render-manifests.sh) ; Kyverno verifie la signature de ce digest.
+2026-12-03T10:10:32.7959205Z   36 │           image: ghcr.io/yassinedhml/tp4-notes-api@sha256:0000000000000000000000000000000000000000000000000000000000000000
+2026-12-03T10:10:32.7960453Z   37 │           imagePullPolicy: Always
+2026-12-03T10:10:32.7960848Z   38 │           ports:
+2026-12-03T10:10:32.7961167Z   39 │             - name: http
+2026-12-03T10:10:32.7961507Z   40 └               containerPort: 5000
+2026-12-03T10:10:32.7961742Z   ..   
+2026-12-03T10:10:32.7961956Z ────────────────────────────────────────
+2026-12-03T10:10:32.7962098Z 
+2026-12-03T10:10:32.7962112Z 
+2026-12-03T10:10:33.1084046Z 
+2026-12-03T10:10:33.1098623Z ==============================================================
+2026-12-03T10:10:33.1099400Z  Checkov : echec si un controle echoue  (cible : k8s)
+2026-12-03T10:10:33.1100161Z ==============================================================
+2026-12-03T10:10:33.1222808Z Unable to find image 'bridgecrew/checkov:3.4.14@sha256:3f1d4443b31f76a125764803a786f1370a0fe84627d531e8890b7b5d35f73511' locally
+2026-12-03T10:10:33.3357521Z docker.io/bridgecrew/checkov@sha256:3f1d4443b31f76a125764803a786f1370a0fe84627d531e8890b7b5d35f73511: Pulling from bridgecrew/checkov
+2026-12-03T10:10:33.4484657Z f626a1c77c7f: Pulling fs layer
+2026-12-03T10:10:33.4485120Z 40748add9f4f: Pulling fs layer
+2026-12-03T10:10:33.4486807Z 75dc997a3c5f: Pulling fs layer
+2026-12-03T10:10:33.4487425Z ac4f3e55c849: Pulling fs layer
+2026-12-03T10:10:33.4492449Z b1d54fe97680: Pulling fs layer
+2026-12-03T10:10:33.4495555Z ea5cc233e673: Pulling fs layer
+2026-12-03T10:10:33.4510036Z 97594b28b87a: Pulling fs layer
+2026-12-03T10:10:33.4511532Z 03bf319e97a9: Pulling fs layer
+2026-12-03T10:10:33.4513093Z 7cb68d39cd28: Pulling fs layer
+2026-12-03T10:10:33.5257844Z ea5cc233e673: Download complete
+2026-12-03T10:10:33.5312300Z 97594b28b87a: Download complete
+2026-12-03T10:10:33.5317201Z f626a1c77c7f: Download complete
+2026-12-03T10:10:33.5328994Z 7cb68d39cd28: Download complete
+2026-12-03T10:10:33.6322326Z ac4f3e55c849: Download complete
+2026-12-03T10:10:33.6338160Z 4de9c11b86f6: Download complete
+2026-12-03T10:10:33.6365788Z 44136fa355b3: Already exists
+2026-12-03T10:10:34.1278157Z 03bf319e97a9: Download complete
+2026-12-03T10:10:34.6254936Z 40748add9f4f: Download complete
+2026-12-03T10:10:36.0250153Z 75dc997a3c5f: Download complete
+2026-12-03T10:10:36.0257973Z b1d54fe97680: Download complete
+2026-12-03T10:10:36.0358930Z 40748add9f4f: Pull complete
+2026-12-03T10:10:36.1325189Z ac4f3e55c849: Pull complete
+2026-12-03T10:10:36.6309138Z 7cb68d39cd28: Pull complete
+2026-12-03T10:10:36.6331765Z 03bf319e97a9: Pull complete
+2026-12-03T10:10:37.9338324Z 75dc997a3c5f: Pull complete
+2026-12-03T10:10:41.0704425Z ea5cc233e673: Pull complete
+2026-12-03T10:10:41.0720881Z 97594b28b87a: Pull complete
+2026-12-03T10:10:41.0742080Z f626a1c77c7f: Pull complete
+2026-12-03T10:10:41.0756358Z b1d54fe97680: Pull complete
+2026-12-03T10:10:41.0759509Z Digest: sha256:3f1d4443b31f76a125764803a786f1370a0fe84627d531e8890b7b5d35f73511
+2026-12-03T10:10:41.0760412Z Status: Downloaded newer image for bridgecrew/checkov@sha256:3f1d4443b31f76a125764803a786f1370a0fe84627d531e8890b7b5d35f73511
+2026-12-03T10:10:52.8517897Z kubernetes scan results:
+2026-12-03T10:10:52.8518500Z 
+2026-12-03T10:10:52.8518729Z Passed checks: 91, Failed checks: 1, Skipped checks: 0
+2026-12-03T10:10:52.8519005Z 
+2026-12-03T10:10:52.8519247Z Check: CKV_K8S_16: "Container should not be privileged"
+2026-12-03T10:10:52.8519639Z 	FAILED for resource: Deployment.notes.notes-api
+2026-12-03T10:10:52.8519967Z 	File: /k8s/deployment.yaml:1-90
+2026-12-03T10:10:52.8520573Z 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/kubernetes-policies/kubernetes-policy-index/bc-k8s-15
+2026-12-03T10:10:52.8537210Z 
+2026-12-03T10:10:53.6793078Z 
+2026-12-03T10:10:53.6797201Z SCAN IaC : ECHEC (manifestes non conformes) -> le pipeline doit s'arreter ici.
+2026-12-03T10:10:53.6809475Z ##[error]Process completed with exit code 1.
+2026-12-03T10:10:53.6881231Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T10:10:53.6881587Z with:
+2026-12-03T10:10:53.6881776Z   name: rapport-iac
+2026-12-03T10:10:53.6881974Z   path: ci-reports/
+2026-12-03T10:10:53.6882158Z   if-no-files-found: ignore
+2026-12-03T10:10:53.6882362Z   compression-level: 6
+2026-12-03T10:10:53.6882549Z   overwrite: false
+2026-12-03T10:10:53.6882735Z   include-hidden-files: false
+2026-12-03T10:10:53.6882940Z   archive: true
+2026-12-03T10:10:53.6883111Z env:
+2026-12-03T10:10:53.6883284Z   REGISTRY: ghcr.io
+2026-12-03T10:10:53.6883487Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:10:53.6883717Z   PYTHON_VERSION: 3.13
+2026-12-03T10:10:53.6884138Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:10:53.6884742Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:10:53.6885272Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:10:53.6885898Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:10:53.6886312Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:10:53.6886521Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:10:53.6886736Z ##[endgroup]
+2026-12-03T10:10:53.8559728Z With the provided path, there will be 2 files uploaded
+2026-12-03T10:10:53.8560696Z Artifact name is valid!
+2026-12-03T10:10:53.8571310Z Root directory input is valid!
+2026-12-03T10:10:54.0878734Z Uploading artifact: rapport-iac.zip
+2026-12-03T10:10:54.0908157Z Beginning upload of artifact content to blob storage
+2026-12-03T10:10:54.1829292Z Uploaded bytes 2393
+2026-12-03T10:10:54.2016203Z Finished uploading artifact content to blob storage!
+2026-12-03T10:10:54.2018918Z SHA256 digest of uploaded artifact is cec6de6f2ed5687aeaa83b19545a3b939b0818e0c3b92ee3f4b4755e1a557898
+2026-12-03T10:10:54.2019784Z Finalizing artifact upload
+2026-12-03T10:10:54.5898686Z Artifact rapport-iac successfully finalized. Artifact ID 15707242084
+2026-12-03T10:10:54.5899601Z Artifact rapport-iac has been successfully uploaded! Final size is 2393 bytes. Artifact ID is 15707242084
+2026-12-03T10:10:54.5900656Z Artifact download URL: https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47083311626/artifacts/15707242084
+2026-12-03T10:10:54.6074011Z Post job cleanup.
+2026-12-03T10:10:54.6885306Z [command]/usr/bin/git version
+2026-12-03T10:10:54.6947688Z git version 2.56.1
+2026-12-03T10:10:54.6985298Z Temporarily overriding HOME='/home/runner/work/_temp/29c7d016-1e88-4acb-b321-455ac4a47e99' before making global git config changes
+2026-12-03T10:10:54.6986446Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:10:54.6989396Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:10:54.7092796Z Removing SSH command configuration
+2026-12-03T10:10:54.7093555Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:10:54.7095781Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:10:54.7576048Z Removing HTTP extra header
+2026-12-03T10:10:54.7599309Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:10:54.7627734Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:10:54.8014292Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:10:54.8020824Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:10:54.8057895Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:10:54.8449494Z Cleaning up orphan processes

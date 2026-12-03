@@ -1,0 +1,25 @@
+$ cat secrets/notes-api-secret.enc.yaml   # ce qui est versionne dans Git : valeur chiffree
+apiVersion: v1
+kind: Secret
+metadata:
+    name: notes-api-secret
+    namespace: notes
+type: Opaque
+stringData:
+    API_KEY: ENC[AES256_GCM,data:V+UbhQS9e8J2gpfuB1Rw6IUeCinufqlK5uluvTCOaJIQw2zuUci8B6E=,iv:fReAMHxUlahASjv3B37DRRVw/dTNeARvGRei5JaaSV0=,tag:wEbBe+uPBWiE3wipKPp7MA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1bGcwenk5OGVjUktRM25C
+            Vjh2cFhTRi9kNjNUU3ZlMEtsUUxIYmZnZFFBClUxUzFIaktsU1JpekpQUTFpTjFL
+...
+
+$ sops decrypt secrets/notes-api-secret.enc.yaml  # avec la cle Age privee (hors depot)
+API_KEY dechiffree : 41 caracteres, prefixe nts_live_... (valeur non affichee)
+
+$ sops decrypt SANS la cle Age (poste d un attaquant qui a clone le depot)
+Failed to get the data key required to decrypt the SOPS file.
+
+Group 0: FAILED
+  age1a9g8qq9g0hygwp7f354f50ttdpgg66fgul2jm9euqhl6j3ay03asx2afer: FAILED

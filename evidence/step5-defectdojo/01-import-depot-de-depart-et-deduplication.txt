@@ -1,0 +1,21 @@
+### Import 1 : audit du depot de depart (vulnerable)
+>> Secrets (Gitleaks)  <-  .tools/tmp/reports-depart/gitleaks.json
+   OK : test #7, 3 alerte(s) dans le test
+>> IaC (Trivy config)  <-  .tools/tmp/reports-depart/trivy-config.json
+   OK : test #8, 19 alerte(s) dans le test
+>> IaC (Checkov)  <-  .tools/tmp/reports-depart/checkov.json
+   OK : test #9, 20 alerte(s) dans le test
+
+Import DefectDojo : 3 rapport(s) envoye(s), 0 echec(s).
+-> findings actifs (hors doublons) : 42   doublons : 0
+
+### Import 2 : le MEME rapport est renvoye (test de deduplication)
+>> Secrets (Gitleaks)  <-  .tools/tmp/reports-depart/gitleaks.json
+   OK : test #10, 3 alerte(s) dans le test
+>> IaC (Trivy config)  <-  .tools/tmp/reports-depart/trivy-config.json
+   OK : test #11, 19 alerte(s) dans le test
+>> IaC (Checkov)  <-  .tools/tmp/reports-depart/checkov.json
+   OK : test #12, 20 alerte(s) dans le test
+
+Import DefectDojo : 3 rapport(s) envoye(s), 0 echec(s).
+-> findings actifs (hors doublons) : 42   doublons : 42   total : 84

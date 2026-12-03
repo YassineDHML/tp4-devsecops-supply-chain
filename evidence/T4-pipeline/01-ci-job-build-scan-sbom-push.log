@@ -1,0 +1,689 @@
+2026-12-03T10:24:58.5445875Z Current runner version: '2.338.2'
+2026-12-03T10:24:58.5473041Z ##[group]Runner Image Provisioner
+2026-12-03T10:24:58.5473895Z Hosted Compute Agent
+2026-12-03T10:24:58.5474422Z Version: 20261111.635
+2026-12-03T10:24:58.5475063Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T10:24:58.5475827Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T10:24:58.5476493Z Worker ID: {06ba4d61-7d21-40a7-afd9-36e86f86efa1}
+2026-12-03T10:24:58.5477361Z Region: westus3
+2026-12-03T10:24:58.5477855Z Cloud: Azure
+2026-12-03T10:24:58.5478408Z ##[endgroup]
+2026-12-03T10:24:58.5479720Z ##[group]Operating System
+2026-12-03T10:24:58.5480704Z Ubuntu
+2026-12-03T10:24:58.5481295Z 26.04.1
+2026-12-03T10:24:58.5481752Z LTS
+2026-12-03T10:24:58.5482241Z ##[endgroup]
+2026-12-03T10:24:58.5482737Z ##[group]Runner Image
+2026-12-03T10:24:58.5483310Z Image: ubuntu-26.04
+2026-12-03T10:24:58.5483932Z Version: 20261129.15.1
+2026-12-03T10:24:58.5484893Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-03T10:24:58.5486893Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-03T10:24:58.5487773Z ##[endgroup]
+2026-12-03T10:24:58.5489013Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T10:24:58.5490685Z Contents: read
+2026-12-03T10:24:58.5491351Z Metadata: read
+2026-12-03T10:24:58.5491861Z Packages: write
+2026-12-03T10:24:58.5492445Z ##[endgroup]
+2026-12-03T10:24:58.5494679Z Secret source: Actions
+2026-12-03T10:24:58.5495617Z Cache mode: write
+2026-12-03T10:24:58.5496503Z Prepare workflow directory
+2026-12-03T10:24:58.5969536Z Prepare all required actions
+2026-12-03T10:24:58.6018061Z Getting action download info
+2026-12-03T10:24:59.0426908Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T10:24:59.1198136Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T10:24:59.2435696Z Download action repository 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550' (SHA:8aa5831fb8d48d8f76594c7ddde61ae58019f550)
+2026-12-03T10:25:00.0612924Z Complete job name: Build, scan d'image, SBOM et publication
+2026-12-03T10:25:00.1257624Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T10:25:00.1258677Z with:
+2026-12-03T10:25:00.1259209Z   persist-credentials: false
+2026-12-03T10:25:00.1259947Z   repository: YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:25:00.1264722Z   token: ***
+2026-12-03T10:25:00.1265249Z   ssh-strict: true
+2026-12-03T10:25:00.1265789Z   ssh-user: git
+2026-12-03T10:25:00.1266305Z   clean: true
+2026-12-03T10:25:00.1266946Z   sparse-checkout-cone-mode: true
+2026-12-03T10:25:00.1267594Z   fetch-depth: 1
+2026-12-03T10:25:00.1268127Z   fetch-tags: false
+2026-12-03T10:25:00.1268694Z   show-progress: true
+2026-12-03T10:25:00.1269245Z   lfs: false
+2026-12-03T10:25:00.1269771Z   submodules: false
+2026-12-03T10:25:00.1270353Z   set-safe-directory: true
+2026-12-03T10:25:00.1271163Z   allow-unsafe-pr-checkout: false
+2026-12-03T10:25:00.1271907Z env:
+2026-12-03T10:25:00.1272429Z   REGISTRY: ghcr.io
+2026-12-03T10:25:00.1273012Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:25:00.1273680Z   PYTHON_VERSION: 3.13
+2026-12-03T10:25:00.1274872Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:25:00.1276712Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:25:00.1278235Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:25:00.1279833Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:25:00.1281037Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:25:00.1281651Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:25:00.1282510Z ##[endgroup]
+2026-12-03T10:25:00.3384591Z Syncing repository: YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:25:00.3387962Z ##[group]Getting Git version info
+2026-12-03T10:25:00.3389817Z Working directory is '/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain'
+2026-12-03T10:25:00.3392457Z [command]/usr/bin/git version
+2026-12-03T10:25:00.3468200Z git version 2.56.1
+2026-12-03T10:25:00.3556322Z ##[endgroup]
+2026-12-03T10:25:00.3579232Z Temporarily overriding HOME='/home/runner/work/_temp/af472d1e-2231-4b2d-82f8-bf8a6610c021' before making global git config changes
+2026-12-03T10:25:00.3582212Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:25:00.3585058Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:25:00.3589801Z Deleting the contents of '/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain'
+2026-12-03T10:25:00.3619870Z ##[group]Determining repository object format
+2026-12-03T10:25:00.3641164Z ##[endgroup]
+2026-12-03T10:25:00.3642964Z ##[group]Initializing the repository
+2026-12-03T10:25:00.3644958Z [command]/usr/bin/git init /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:25:00.3743173Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T10:25:00.3750014Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T10:25:00.3752524Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T10:25:00.3754612Z hint: call:
+2026-12-03T10:25:00.3755662Z hint:
+2026-12-03T10:25:00.3757218Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T10:25:00.3774290Z hint:
+2026-12-03T10:25:00.3775756Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T10:25:00.3777994Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T10:25:00.3779726Z hint:
+2026-12-03T10:25:00.3780673Z hint: 	git branch -m <name>
+2026-12-03T10:25:00.3781712Z hint:
+2026-12-03T10:25:00.3783033Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T10:25:00.3785764Z Initialized empty Git repository in /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/
+2026-12-03T10:25:00.3790635Z [command]/usr/bin/git remote add origin https://github.com/YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:25:00.3868798Z ##[endgroup]
+2026-12-03T10:25:00.3870507Z ##[group]Disabling automatic garbage collection
+2026-12-03T10:25:00.3872103Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T10:25:00.3937843Z ##[endgroup]
+2026-12-03T10:25:00.3958082Z ##[group]Setting up auth
+2026-12-03T10:25:00.3971267Z Removing SSH command configuration
+2026-12-03T10:25:00.3973133Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:25:00.4009071Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:25:00.4427145Z Removing HTTP extra header
+2026-12-03T10:25:00.4431924Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:25:00.4466384Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:25:00.4721061Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:25:00.4723201Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:25:00.4755081Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:25:00.5008263Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T10:25:00.5047304Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path /home/runner/work/_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:00.5079023Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:00.5208578Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:00.5217244Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:00.5224081Z ##[endgroup]
+2026-12-03T10:25:00.5225421Z ##[group]Fetching the repository
+2026-12-03T10:25:00.5227970Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e:refs/remotes/origin/main
+2026-12-03T10:25:01.0637229Z From https://github.com/YassineDHML/tp4-devsecops-supply-chain
+2026-12-03T10:25:01.0638089Z  * [new ref]         76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e -> origin/main
+2026-12-03T10:25:01.0639837Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-03T10:25:01.0640537Z   origin/main
+2026-12-03T10:25:01.0642379Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-03T10:25:01.0642853Z 76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e
+2026-12-03T10:25:01.0644634Z ##[endgroup]
+2026-12-03T10:25:01.0645155Z ##[group]Determining the checkout info
+2026-12-03T10:25:01.0645691Z ##[endgroup]
+2026-12-03T10:25:01.0646211Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T10:25:01.0647981Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T10:25:01.0917744Z ##[group]Checking out the ref
+2026-12-03T10:25:01.0918435Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-03T10:25:01.3003069Z Switched to a new branch 'main'
+2026-12-03T10:25:01.3016470Z branch 'main' set up to track 'origin/main'.
+2026-12-03T10:25:01.3019477Z ##[endgroup]
+2026-12-03T10:25:01.3078946Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T10:25:01.3102185Z 76ceb07b54bca4a8ef3f57ac87869aa5c3aa4a9e
+2026-12-03T10:25:01.3112365Z ##[group]Removing auth
+2026-12-03T10:25:01.3113060Z Removing SSH command configuration
+2026-12-03T10:25:01.3115958Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:25:01.3152170Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:25:01.3408072Z Removing HTTP extra header
+2026-12-03T10:25:01.3410272Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:25:01.3446039Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:25:01.3733151Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:25:01.3734096Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:25:01.3760574Z includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path
+2026-12-03T10:25:01.3762003Z includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path
+2026-12-03T10:25:01.3762920Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:25:01.3764060Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:25:01.3770929Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path
+2026-12-03T10:25:01.3797222Z /home/runner/work/_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:01.3830060Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-23f4a50e\-4617\-43e8\-8647\-80b344674cb0\.config
+2026-12-03T10:25:01.4001567Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path
+2026-12-03T10:25:01.4030967Z /home/runner/work/_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:01.4068590Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-23f4a50e\-4617\-43e8\-8647\-80b344674cb0\.config
+2026-12-03T10:25:01.4228336Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:25:01.4229068Z /github/runner_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:01.4238227Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-23f4a50e\-4617\-43e8\-8647\-80b344674cb0\.config
+2026-12-03T10:25:01.4998540Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:25:01.5021153Z /github/runner_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config
+2026-12-03T10:25:01.5030340Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-23f4a50e\-4617\-43e8\-8647\-80b344674cb0\.config
+2026-12-03T10:25:01.5213863Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:25:01.5482584Z Removing credentials config '/home/runner/work/_temp/git-credentials-23f4a50e-4617-43e8-8647-80b344674cb0.config'
+2026-12-03T10:25:01.5499795Z ##[endgroup]
+2026-12-03T10:25:01.6169115Z ##[group]Run docker build -t tp4-notes-api:ci .
+2026-12-03T10:25:01.6169565Z docker build -t tp4-notes-api:ci .
+2026-12-03T10:25:01.6204136Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:25:01.6204374Z env:
+2026-12-03T10:25:01.6204547Z   REGISTRY: ghcr.io
+2026-12-03T10:25:01.6204737Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:25:01.6204950Z   PYTHON_VERSION: 3.13
+2026-12-03T10:25:01.6205308Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:25:01.6205800Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:25:01.6206264Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:25:01.6206935Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:25:01.6207287Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:25:01.6207526Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:25:01.6207725Z ##[endgroup]
+2026-12-03T10:25:02.6987740Z #0 building with "default" instance using docker driver
+2026-12-03T10:25:02.6994829Z 
+2026-12-03T10:25:02.6995337Z #1 [internal] load build definition from Dockerfile
+2026-12-03T10:25:02.6995786Z #1 transferring dockerfile: 1.58kB done
+2026-12-03T10:25:02.6996046Z #1 DONE 0.0s
+2026-12-03T10:25:02.6996158Z 
+2026-12-03T10:25:02.6996698Z #2 [internal] load metadata for docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+2026-12-03T10:25:02.8887060Z #2 ...
+2026-12-03T10:25:02.8887570Z 
+2026-12-03T10:25:02.8888298Z #3 [auth] library/python:pull token for registry-1.docker.io
+2026-12-03T10:25:02.8888929Z #3 DONE 0.0s
+2026-12-03T10:25:03.0378084Z 
+2026-12-03T10:25:03.0379315Z #2 [internal] load metadata for docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+2026-12-03T10:25:03.4040308Z #2 DONE 0.9s
+2026-12-03T10:25:03.5185314Z 
+2026-12-03T10:25:03.5186003Z #4 [internal] load .dockerignore
+2026-12-03T10:25:03.5186678Z #4 transferring context: 163B done
+2026-12-03T10:25:03.5186938Z #4 DONE 0.0s
+2026-12-03T10:25:03.5187888Z 
+2026-12-03T10:25:03.5188015Z #5 [internal] load build context
+2026-12-03T10:25:03.5188278Z #5 transferring context: 7.71kB done
+2026-12-03T10:25:03.5188532Z #5 DONE 0.0s
+2026-12-03T10:25:03.5188643Z 
+2026-12-03T10:25:03.5188967Z #6 [1/7] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+2026-12-03T10:25:03.5189724Z #6 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 done
+2026-12-03T10:25:03.5190373Z #6 sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 248B / 248B 0.1s done
+2026-12-03T10:25:03.7557569Z #6 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 11.92MB / 11.92MB 0.3s
+2026-12-03T10:25:03.7558466Z #6 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0B / 1.29MB 0.2s
+2026-12-03T10:25:03.7559181Z #6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0B / 29.84MB 0.2s
+2026-12-03T10:25:03.9095296Z #6 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 1.29MB / 1.29MB 0.5s
+2026-12-03T10:25:03.9098218Z #6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.3s
+2026-12-03T10:25:04.0178983Z #6 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 11.92MB / 11.92MB 0.4s done
+2026-12-03T10:25:04.1935823Z #6 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 1.29MB / 1.29MB 0.6s done
+2026-12-03T10:25:04.1937226Z #6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.6s done
+2026-12-03T10:25:04.1938019Z #6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+2026-12-03T10:25:04.6022102Z #6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.6s done
+2026-12-03T10:25:04.6023547Z #6 DONE 1.2s
+2026-12-03T10:25:04.8091299Z 
+2026-12-03T10:25:04.8094210Z #6 [1/7] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+2026-12-03T10:25:04.8094686Z #6 extracting sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0.1s done
+2026-12-03T10:25:04.8095074Z #6 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593
+2026-12-03T10:25:04.9495004Z #6 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0.3s done
+2026-12-03T10:25:04.9496877Z #6 DONE 1.5s
+2026-12-03T10:25:05.1104061Z 
+2026-12-03T10:25:05.1105157Z #6 [1/7] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+2026-12-03T10:25:05.1105962Z #6 extracting sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde done
+2026-12-03T10:25:05.1106957Z #6 DONE 1.5s
+2026-12-03T10:25:05.1107203Z 
+2026-12-03T10:25:05.1107410Z #7 [2/7] WORKDIR /srv
+2026-12-03T10:25:07.3907753Z #7 DONE 2.4s
+2026-12-03T10:25:07.5417464Z 
+2026-12-03T10:25:07.5418765Z #8 [3/7] RUN apt-get update  && apt-get -y --no-install-recommends upgrade  && rm -rf /var/lib/apt/lists/*
+2026-12-03T10:25:07.6268201Z #8 0.235 Hit:1 http://deb.debian.org/debian trixie InRelease
+2026-12-03T10:25:07.7268466Z #8 0.237 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+2026-12-03T10:25:07.7269506Z #8 0.253 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+2026-12-03T10:25:07.7276844Z #8 0.263 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+2026-12-03T10:25:07.7277610Z #8 0.335 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+2026-12-03T10:25:07.8865758Z #8 0.344 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [313 kB]
+2026-12-03T10:25:08.2516920Z #8 0.860 Fetched 10.1 MB in 1s (14.5 MB/s)
+2026-12-03T10:25:08.6160731Z #8 0.860 Reading package lists...
+2026-12-03T10:25:09.0300621Z #8 1.246 Reading package lists...
+2026-12-03T10:25:09.1582154Z #8 1.650 Building dependency tree...
+2026-12-03T10:25:09.1583171Z #8 1.767 Reading state information...
+2026-12-03T10:25:09.2988074Z #8 1.794 Calculating upgrade...
+2026-12-03T10:25:09.2989109Z #8 1.907 The following packages will be upgraded:
+2026-12-03T10:25:09.2989821Z #8 1.907   libzstd1 login.defs passwd
+2026-12-03T10:25:09.4048828Z #8 1.988 3 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+2026-12-03T10:25:09.4049850Z #8 1.988 Need to get 1719 kB of archives.
+2026-12-03T10:25:09.4050188Z #8 1.988 After this operation, 0 B of additional disk space will be used.
+2026-12-03T10:25:09.4050778Z #8 1.988 Get:1 http://deb.debian.org/debian-security trixie-security/main amd64 login.defs all 1:4.17.4-2+deb13u1 [186 kB]
+2026-12-03T10:25:09.4053133Z #8 2.013 Get:2 http://deb.debian.org/debian-security trixie-security/main amd64 passwd amd64 1:4.17.4-2+deb13u1 [1228 kB]
+2026-12-03T10:25:09.5231069Z #8 2.033 Get:3 http://deb.debian.org/debian-security trixie-security/main amd64 libzstd1 amd64 1.5.7+dfsg-1+deb13u1 [304 kB]
+2026-12-03T10:25:09.5232481Z #8 2.131 debconf: unable to initialize frontend: Dialog
+2026-12-03T10:25:09.5233268Z #8 2.131 debconf: (TERM is not set, so the dialog frontend is not usable.)
+2026-12-03T10:25:09.5234263Z #8 2.131 debconf: falling back to frontend: Readline
+2026-12-03T10:25:09.6780823Z #8 2.131 debconf: unable to initialize frontend: Readline
+2026-12-03T10:25:09.6789696Z #8 2.131 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 3.)
+2026-12-03T10:25:09.6792219Z #8 2.131 debconf: falling back to frontend: Teletype
+2026-12-03T10:25:09.6792754Z #8 2.136 debconf: unable to initialize frontend: Teletype
+2026-12-03T10:25:09.6793246Z #8 2.136 debconf: (This frontend requires a controlling tty.)
+2026-12-03T10:25:09.6793745Z #8 2.136 debconf: falling back to frontend: Noninteractive
+2026-12-03T10:25:09.9082694Z #8 2.517 Fetched 1719 kB in 0s (13.5 MB/s)
+2026-12-03T10:25:10.0809876Z #8 2.528 (Reading database ... 
+2026-12-03T10:25:10.0810336Z (Reading database ... 5%
+2026-12-03T10:25:10.0810838Z (Reading database ... 10%
+2026-12-03T10:25:10.0811237Z (Reading database ... 15%
+2026-12-03T10:25:10.0811460Z (Reading database ... 20%
+2026-12-03T10:25:10.0811688Z (Reading database ... 25%
+2026-12-03T10:25:10.0811904Z (Reading database ... 30%
+2026-12-03T10:25:10.0812119Z (Reading database ... 35%
+2026-12-03T10:25:10.0812341Z (Reading database ... 40%
+2026-12-03T10:25:10.0812557Z (Reading database ... 45%
+2026-12-03T10:25:10.0812920Z (Reading database ... 50%
+2026-12-03T10:25:10.0813131Z (Reading database ... 55%
+2026-12-03T10:25:10.0813346Z (Reading database ... 60%
+2026-12-03T10:25:10.0813560Z (Reading database ... 65%
+2026-12-03T10:25:10.0813771Z (Reading database ... 70%
+2026-12-03T10:25:10.0813984Z (Reading database ... 75%
+2026-12-03T10:25:10.0814197Z (Reading database ... 80%
+2026-12-03T10:25:10.0814411Z (Reading database ... 85%
+2026-12-03T10:25:10.0814626Z (Reading database ... 90%
+2026-12-03T10:25:10.0814864Z (Reading database ... 95%
+2026-12-03T10:25:10.0815080Z (Reading database ... 100%
+2026-12-03T10:25:10.0815605Z (Reading database ... 5657 files and directories currently installed.)
+2026-12-03T10:25:10.0816048Z #8 2.533 Preparing to unpack .../login.defs_1%3a4.17.4-2+deb13u1_all.deb ...
+2026-12-03T10:25:10.0816344Z #8 2.535 Unpacking login.defs (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+2026-12-03T10:25:10.0816774Z #8 2.554 Setting up login.defs (1:4.17.4-2+deb13u1) ...
+2026-12-03T10:25:10.0817054Z #8 2.571 (Reading database ... 
+2026-12-03T10:25:10.0817286Z (Reading database ... 5%
+2026-12-03T10:25:10.0817505Z (Reading database ... 10%
+2026-12-03T10:25:10.0817744Z (Reading database ... 15%
+2026-12-03T10:25:10.0817960Z (Reading database ... 20%
+2026-12-03T10:25:10.0818177Z (Reading database ... 25%
+2026-12-03T10:25:10.0818394Z (Reading database ... 30%
+2026-12-03T10:25:10.0818608Z (Reading database ... 35%
+2026-12-03T10:25:10.0818824Z (Reading database ... 40%
+2026-12-03T10:25:10.0819034Z (Reading database ... 45%
+2026-12-03T10:25:10.0819177Z (Reading database ... 50%
+2026-12-03T10:25:10.0819319Z (Reading database ... 55%
+2026-12-03T10:25:10.0819453Z (Reading database ... 60%
+2026-12-03T10:25:10.0819587Z (Reading database ... 65%
+2026-12-03T10:25:10.0819722Z (Reading database ... 70%
+2026-12-03T10:25:10.0819855Z (Reading database ... 75%
+2026-12-03T10:25:10.0819987Z (Reading database ... 80%
+2026-12-03T10:25:10.0820119Z (Reading database ... 85%
+2026-12-03T10:25:10.0820258Z (Reading database ... 90%
+2026-12-03T10:25:10.0820434Z (Reading database ... 95%
+2026-12-03T10:25:10.0820649Z (Reading database ... 100%
+2026-12-03T10:25:10.0820874Z (Reading database ... 5657 files and directories currently installed.)
+2026-12-03T10:25:10.0821138Z #8 2.576 Preparing to unpack .../passwd_1%3a4.17.4-2+deb13u1_amd64.deb ...
+2026-12-03T10:25:10.0821387Z #8 2.586 Unpacking passwd (1:4.17.4-2+deb13u1) over (1:4.17.4-2) ...
+2026-12-03T10:25:10.0821604Z #8 2.689 Setting up passwd (1:4.17.4-2+deb13u1) ...
+2026-12-03T10:25:10.2211784Z #8 2.719 (Reading database ... 
+2026-12-03T10:25:10.2217637Z (Reading database ... 5%
+2026-12-03T10:25:10.2221685Z (Reading database ... 10%
+2026-12-03T10:25:10.2223132Z (Reading database ... 15%
+2026-12-03T10:25:10.2223502Z (Reading database ... 20%
+2026-12-03T10:25:10.2223907Z (Reading database ... 25%
+2026-12-03T10:25:10.2224196Z (Reading database ... 30%
+2026-12-03T10:25:10.2224586Z (Reading database ... 35%
+2026-12-03T10:25:10.2224879Z (Reading database ... 40%
+2026-12-03T10:25:10.2225167Z (Reading database ... 45%
+2026-12-03T10:25:10.2225863Z (Reading database ... 50%
+2026-12-03T10:25:10.2226256Z (Reading database ... 55%
+2026-12-03T10:25:10.2230566Z (Reading database ... 60%
+2026-12-03T10:25:10.2230941Z (Reading database ... 65%
+2026-12-03T10:25:10.2231393Z (Reading database ... 70%
+2026-12-03T10:25:10.2231717Z (Reading database ... 75%
+2026-12-03T10:25:10.2232294Z (Reading database ... 80%
+2026-12-03T10:25:10.2232586Z (Reading database ... 85%
+2026-12-03T10:25:10.2232991Z (Reading database ... 90%
+2026-12-03T10:25:10.2233277Z (Reading database ... 95%
+2026-12-03T10:25:10.2233722Z (Reading database ... 100%
+2026-12-03T10:25:10.2234134Z (Reading database ... 5657 files and directories currently installed.)
+2026-12-03T10:25:10.2235902Z #8 2.723 Preparing to unpack .../libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb ...
+2026-12-03T10:25:10.2236785Z #8 2.726 Unpacking libzstd1:amd64 (1.5.7+dfsg-1+deb13u1) over (1.5.7+dfsg-1) ...
+2026-12-03T10:25:10.2237368Z #8 2.768 Setting up libzstd1:amd64 (1.5.7+dfsg-1+deb13u1) ...
+2026-12-03T10:25:10.2237789Z #8 2.778 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+2026-12-03T10:25:10.2238247Z #8 DONE 2.8s
+2026-12-03T10:25:10.4116692Z 
+2026-12-03T10:25:10.4117883Z #9 [4/7] COPY requirements.txt .
+2026-12-03T10:25:10.4118208Z #9 DONE 0.0s
+2026-12-03T10:25:10.4118345Z 
+2026-12-03T10:25:10.4118528Z #10 [5/7] RUN pip install -r requirements.txt && pip uninstall -y pip
+2026-12-03T10:25:11.1849167Z #10 0.923 Collecting Flask==3.1.3 (from -r requirements.txt (line 1))
+2026-12-03T10:25:11.2917725Z #10 0.954   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+2026-12-03T10:25:11.2919329Z #10 0.967 Collecting Werkzeug==3.1.9 (from -r requirements.txt (line 2))
+2026-12-03T10:25:11.2919998Z #10 0.970   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+2026-12-03T10:25:11.2920674Z #10 0.978 Collecting Jinja2==3.1.6 (from -r requirements.txt (line 3))
+2026-12-03T10:25:11.2921249Z #10 0.981   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-12-03T10:25:11.2921807Z #10 1.011 Collecting MarkupSafe==3.0.4 (from -r requirements.txt (line 4))
+2026-12-03T10:25:11.2922508Z #10 1.015   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-03T10:25:11.2923117Z #10 1.020 Collecting itsdangerous==2.2.0 (from -r requirements.txt (line 5))
+2026-12-03T10:25:11.2923563Z #10 1.023   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+2026-12-03T10:25:11.2923980Z #10 1.030 Collecting click==8.5.0 (from -r requirements.txt (line 6))
+2026-12-03T10:25:11.4072736Z #10 1.034   Downloading click-8.5.0-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T10:25:11.4073295Z #10 1.039 Collecting blinker==1.9.0 (from -r requirements.txt (line 7))
+2026-12-03T10:25:11.4073721Z #10 1.042   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+2026-12-03T10:25:11.4074151Z #10 1.049 Collecting gunicorn==26.2.0 (from -r requirements.txt (line 8))
+2026-12-03T10:25:11.4074587Z #10 1.052   Downloading gunicorn-26.2.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T10:25:11.4075047Z #10 1.061 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+2026-12-03T10:25:11.4075431Z #10 1.067 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+2026-12-03T10:25:11.4075781Z #10 1.072 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-12-03T10:25:11.4076307Z #10 1.076 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+2026-12-03T10:25:11.4077035Z #10 1.079 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+2026-12-03T10:25:11.4077448Z #10 1.082 Downloading click-8.5.0-py3-none-any.whl (125 kB)
+2026-12-03T10:25:11.4077803Z #10 1.085 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+2026-12-03T10:25:11.4078158Z #10 1.088 Downloading gunicorn-26.2.0-py3-none-any.whl (228 kB)
+2026-12-03T10:25:11.4078671Z #10 1.146 Installing collected packages: MarkupSafe, itsdangerous, gunicorn, click, blinker, Werkzeug, Jinja2, Flask
+2026-12-03T10:25:11.7797972Z #10 1.517 
+2026-12-03T10:25:11.9307302Z #10 1.518 Successfully installed Flask-3.1.3 Jinja2-3.1.6 MarkupSafe-3.0.4 Werkzeug-3.1.9 blinker-1.9.0 click-8.5.0 gunicorn-26.2.0 itsdangerous-2.2.0
+2026-12-03T10:25:11.9309627Z #10 1.519 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-03T10:25:12.5648309Z #10 2.303 Found existing installation: pip 26.2.2
+2026-12-03T10:25:12.6737028Z #10 2.328 Uninstalling pip-26.2.2:
+2026-12-03T10:25:12.6737733Z #10 2.411   Successfully uninstalled pip-26.2.2
+2026-12-03T10:25:12.8390002Z #10 2.427 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+2026-12-03T10:25:12.8416800Z #10 DONE 2.6s
+2026-12-03T10:25:13.0166449Z 
+2026-12-03T10:25:13.0167203Z #11 [6/7] COPY app/ ./app/
+2026-12-03T10:25:13.0167601Z #11 DONE 0.0s
+2026-12-03T10:25:13.0167715Z 
+2026-12-03T10:25:13.0168050Z #12 [7/7] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser  && mkdir /data && chown 10001:10001 /data
+2026-12-03T10:25:13.0312559Z #12 DONE 0.2s
+2026-12-03T10:25:13.1853293Z 
+2026-12-03T10:25:13.1854125Z #13 exporting to image
+2026-12-03T10:25:13.1854434Z #13 exporting layers
+2026-12-03T10:25:13.3380616Z #13 exporting layers 0.3s done
+2026-12-03T10:25:13.4769494Z #13 exporting manifest sha256:c8c0b45d1cf9360084354187df888bbd77bd563b25074bdd8590aa5a31d28e00 done
+2026-12-03T10:25:13.4770339Z #13 exporting config sha256:2e6256687be8c9718005c201b15bc17a4bace47537ed0eefe13848637fab3539 done
+2026-12-03T10:25:13.4773890Z #13 exporting attestation manifest sha256:f7775cfd83f68bb29477a93436c296516c863422879b28d53b8c7e79cb7c5000 done
+2026-12-03T10:25:13.4775688Z #13 exporting manifest list sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3 done
+2026-12-03T10:25:13.4777458Z #13 naming to docker.io/library/tp4-notes-api:ci done
+2026-12-03T10:25:13.4778067Z #13 unpacking to docker.io/library/tp4-notes-api:ci 0.1s done
+2026-12-03T10:25:13.5230519Z #13 DONE 0.5s
+2026-12-03T10:25:13.5325511Z ##[group]Run mkdir -p ci-reports
+2026-12-03T10:25:13.5325771Z mkdir -p ci-reports
+2026-12-03T10:25:13.5326045Z docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/ci-reports:/out" \
+2026-12-03T10:25:13.5326393Z   "$TRIVY_IMAGE" image --ignore-unfixed --severity LOW,MEDIUM,HIGH,CRITICAL \
+2026-12-03T10:25:13.5326938Z   --format json --output /out/trivy-image.json --quiet tp4-notes-api:ci || true
+2026-12-03T10:25:13.5327255Z docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+2026-12-03T10:25:13.5327529Z   "$TRIVY_IMAGE" image --ignore-unfixed --severity "$IMAGE_FAIL_SEVERITY" \
+2026-12-03T10:25:13.5327776Z   --exit-code 1 --quiet tp4-notes-api:ci
+2026-12-03T10:25:13.5356161Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:25:13.5356326Z env:
+2026-12-03T10:25:13.5356455Z   REGISTRY: ghcr.io
+2026-12-03T10:25:13.5356791Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:25:13.5356958Z   PYTHON_VERSION: 3.13
+2026-12-03T10:25:13.5357294Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:25:13.5357729Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:25:13.5358115Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:25:13.5358522Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:25:13.5358827Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:25:13.5358978Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:25:13.5359137Z ##[endgroup]
+2026-12-03T10:25:13.5557918Z Unable to find image 'aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36' locally
+2026-12-03T10:25:14.2095412Z docker.io/aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36: Pulling from aquasec/trivy
+2026-12-03T10:25:14.4157670Z 82ef52dae778: Pulling fs layer
+2026-12-03T10:25:14.4158577Z 7b229517ed22: Pulling fs layer
+2026-12-03T10:25:14.4159175Z 80797454ceb7: Pulling fs layer
+2026-12-03T10:25:14.4159675Z 7bf7b88f0919: Pulling fs layer
+2026-12-03T10:25:14.5585649Z 80797454ceb7: Download complete
+2026-12-03T10:25:14.8609021Z 82ef52dae778: Download complete
+2026-12-03T10:25:14.8610915Z 7b229517ed22: Download complete
+2026-12-03T10:25:14.8613190Z 44136fa355b3: Already exists
+2026-12-03T10:25:15.3591785Z 084a5154a399: Download complete
+2026-12-03T10:25:15.3606452Z 7bf7b88f0919: Download complete
+2026-12-03T10:25:15.3607002Z 27bf9a932b2a: Download complete
+2026-12-03T10:25:15.3635558Z 7b229517ed22: Pull complete
+2026-12-03T10:25:15.5607008Z 82ef52dae778: Pull complete
+2026-12-03T10:25:16.1135336Z 80797454ceb7: Pull complete
+2026-12-03T10:25:16.1150261Z 7bf7b88f0919: Pull complete
+2026-12-03T10:25:16.1151085Z Digest: sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:25:16.1159978Z Status: Downloaded newer image for aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:26:02.7222400Z 
+2026-12-03T10:26:02.7223645Z Report Summary
+2026-12-03T10:26:02.7224468Z 
+2026-12-03T10:26:02.7225636Z ┌──────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+2026-12-03T10:26:02.7227864Z │                                    Target                                    │    Type    │ Vulnerabilities │ Secrets │
+2026-12-03T10:26:02.7228625Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7229775Z │ tp4-notes-api:ci (debian 13.8)                                               │   debian   │        0        │    -    │
+2026-12-03T10:26:02.7230538Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7231767Z │ usr/local/lib/python3.13/site-packages/blinker-1.9.0.dist-info/METADATA      │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7232644Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7233420Z │ usr/local/lib/python3.13/site-packages/click-8.5.0.dist-info/METADATA        │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7234247Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7235019Z │ usr/local/lib/python3.13/site-packages/flask-3.1.3.dist-info/METADATA        │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7235879Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7237109Z │ usr/local/lib/python3.13/site-packages/gunicorn-26.2.0.dist-info/METADATA    │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7238053Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7238913Z │ usr/local/lib/python3.13/site-packages/itsdangerous-2.2.0.dist-info/METADATA │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7239831Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7240678Z │ usr/local/lib/python3.13/site-packages/jinja2-3.1.6.dist-info/METADATA       │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7241668Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7242525Z │ usr/local/lib/python3.13/site-packages/markupsafe-3.0.4.dist-info/METADATA   │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7243439Z ├──────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+2026-12-03T10:26:02.7244690Z │ usr/local/lib/python3.13/site-packages/werkzeug-3.1.9.dist-info/METADATA     │ python-pkg │        0        │    -    │
+2026-12-03T10:26:02.7245638Z └──────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+2026-12-03T10:26:02.7246176Z Legend:
+2026-12-03T10:26:02.7246458Z - '-': Not scanned
+2026-12-03T10:26:02.7246940Z - '0': Clean (no security findings detected)
+2026-12-03T10:26:02.7247213Z 
+2026-12-03T10:26:09.2493476Z ##[group]Run mkdir -p ci-reports
+2026-12-03T10:26:09.2493723Z mkdir -p ci-reports
+2026-12-03T10:26:09.2493982Z docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/ci-reports:/out" \
+2026-12-03T10:26:09.2494340Z   "$SYFT_IMAGE" docker:tp4-notes-api:ci -o cyclonedx-json=/out/sbom.cdx.json -q
+2026-12-03T10:26:09.2494597Z python3 - <<'PY'
+2026-12-03T10:26:09.2494748Z import json
+2026-12-03T10:26:09.2494921Z bom = json.load(open("ci-reports/sbom.cdx.json"))
+2026-12-03T10:26:09.2495243Z print(f"SBOM {bom['bomFormat']} {bom['specVersion']} : {len(bom['components'])} composants")
+2026-12-03T10:26:09.2495526Z PY
+2026-12-03T10:26:09.2523785Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:26:09.2523954Z env:
+2026-12-03T10:26:09.2524084Z   REGISTRY: ghcr.io
+2026-12-03T10:26:09.2524237Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:26:09.2524402Z   PYTHON_VERSION: 3.13
+2026-12-03T10:26:09.2524707Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:26:09.2525198Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:26:09.2525595Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:09.2526015Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:26:09.2526332Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:26:09.2526481Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:26:09.2526826Z ##[endgroup]
+2026-12-03T10:26:09.2727765Z Unable to find image 'anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a' locally
+2026-12-03T10:26:09.9025474Z docker.io/anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a: Pulling from anchore/syft
+2026-12-03T10:26:10.1051124Z 5014fe52c1a0: Pulling fs layer
+2026-12-03T10:26:10.1051846Z 5aa9871ab961: Pulling fs layer
+2026-12-03T10:26:10.1053064Z 08b4bfd629bf: Pulling fs layer
+2026-12-03T10:26:10.2765376Z 08b4bfd629bf: Download complete
+2026-12-03T10:26:10.5759730Z 5014fe52c1a0: Download complete
+2026-12-03T10:26:10.5763446Z 5aa9871ab961: Download complete
+2026-12-03T10:26:10.5779500Z 08b4bfd629bf: Pull complete
+2026-12-03T10:26:10.5812533Z 5aa9871ab961: Pull complete
+2026-12-03T10:26:10.8937357Z 5014fe52c1a0: Pull complete
+2026-12-03T10:26:10.8949307Z Digest: sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:10.8950074Z Status: Downloaded newer image for anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:14.5014297Z SBOM CycloneDX 1.7 : 2765 composants
+2026-12-03T10:26:14.5129165Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T10:26:14.5129436Z with:
+2026-12-03T10:26:14.5129573Z   name: rapport-image-et-sbom
+2026-12-03T10:26:14.5129728Z   path: ci-reports/
+2026-12-03T10:26:14.5129865Z   if-no-files-found: ignore
+2026-12-03T10:26:14.5130019Z   compression-level: 6
+2026-12-03T10:26:14.5130156Z   overwrite: false
+2026-12-03T10:26:14.5130293Z   include-hidden-files: false
+2026-12-03T10:26:14.5130441Z   archive: true
+2026-12-03T10:26:14.5130569Z env:
+2026-12-03T10:26:14.5130688Z   REGISTRY: ghcr.io
+2026-12-03T10:26:14.5130831Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:26:14.5131010Z   PYTHON_VERSION: 3.13
+2026-12-03T10:26:14.5131307Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:26:14.5131742Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:26:14.5132128Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:14.5132566Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:26:14.5132867Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:26:14.5133020Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:26:14.5133178Z ##[endgroup]
+2026-12-03T10:26:14.6377691Z With the provided path, there will be 2 files uploaded
+2026-12-03T10:26:14.6397274Z Artifact name is valid!
+2026-12-03T10:26:14.6401918Z Root directory input is valid!
+2026-12-03T10:26:15.0117633Z Uploading artifact: rapport-image-et-sbom.zip
+2026-12-03T10:26:15.0147167Z Beginning upload of artifact content to blob storage
+2026-12-03T10:26:15.5576170Z Uploaded bytes 277285
+2026-12-03T10:26:15.6163360Z Finished uploading artifact content to blob storage!
+2026-12-03T10:26:15.6165610Z SHA256 digest of uploaded artifact is c75af356d9584bad92edeaa1b4d53cc992e1c7296d7d66aba341675c065adf9d
+2026-12-03T10:26:15.6166366Z Finalizing artifact upload
+2026-12-03T10:26:16.2039959Z Artifact rapport-image-et-sbom successfully finalized. Artifact ID 15707474339
+2026-12-03T10:26:16.2040815Z Artifact rapport-image-et-sbom has been successfully uploaded! Final size is 277285 bytes. Artifact ID is 15707474339
+2026-12-03T10:26:16.2042272Z Artifact download URL: https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47085652932/artifacts/15707474339
+2026-12-03T10:26:16.2225785Z ##[group]Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+2026-12-03T10:26:16.2226043Z with:
+2026-12-03T10:26:16.2226174Z   registry: ghcr.io
+2026-12-03T10:26:16.2226339Z   username: YassineDHML
+2026-12-03T10:26:16.2228317Z   password: ***
+2026-12-03T10:26:16.2228460Z   logout: true
+2026-12-03T10:26:16.2228592Z env:
+2026-12-03T10:26:16.2228713Z   REGISTRY: ghcr.io
+2026-12-03T10:26:16.2228865Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:26:16.2229039Z   PYTHON_VERSION: 3.13
+2026-12-03T10:26:16.2229347Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:26:16.2229790Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:26:16.2230190Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:16.2230620Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:26:16.2230964Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:26:16.2231120Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:26:16.2231479Z ##[endgroup]
+2026-12-03T10:26:16.4407939Z Logging into ghcr.io...
+2026-12-03T10:26:16.9637692Z Login Succeeded!
+2026-12-03T10:26:16.9772037Z ##[group]Run ref="${REGISTRY}/${IMAGE_NAME}:sha-${GITHUB_SHA::12}"
+2026-12-03T10:26:16.9772367Z ref="${REGISTRY}/${IMAGE_NAME}:sha-${GITHUB_SHA::12}"
+2026-12-03T10:26:16.9772588Z docker tag tp4-notes-api:ci "$ref"
+2026-12-03T10:26:16.9772770Z docker push "$ref"
+2026-12-03T10:26:16.9773012Z # Digest relu aupres du REGISTRE (source de verite), pas dans le cache local
+2026-12-03T10:26:16.9773364Z digest="$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')"
+2026-12-03T10:26:16.9773629Z test -n "$digest"
+2026-12-03T10:26:16.9773803Z image="${REGISTRY}/${IMAGE_NAME}@${digest}"
+2026-12-03T10:26:16.9773998Z echo "Image publiee : $image"
+2026-12-03T10:26:16.9774190Z echo "image=$image" >> "$GITHUB_OUTPUT"
+2026-12-03T10:26:16.9803101Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:26:16.9803279Z env:
+2026-12-03T10:26:16.9803407Z   REGISTRY: ghcr.io
+2026-12-03T10:26:16.9803571Z   IMAGE_NAME: yassinedhml/tp4-notes-api
+2026-12-03T10:26:16.9803777Z   PYTHON_VERSION: 3.13
+2026-12-03T10:26:16.9804088Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-03T10:26:16.9804543Z   TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+2026-12-03T10:26:16.9804949Z   SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+2026-12-03T10:26:16.9805384Z   SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+2026-12-03T10:26:16.9805699Z   COSIGN_VERSION: v3.1.6
+2026-12-03T10:26:16.9805861Z   IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+2026-12-03T10:26:16.9806022Z ##[endgroup]
+2026-12-03T10:26:17.0283801Z The push refers to repository [ghcr.io/yassinedhml/tp4-notes-api]
+2026-12-03T10:26:17.1305742Z d60a0b197832: Waiting
+2026-12-03T10:26:17.1306932Z 0a69011ed158: Waiting
+2026-12-03T10:26:17.1307604Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.1307964Z c088b11f575c: Waiting
+2026-12-03T10:26:17.1308449Z 4f4fb700ef54: Waiting
+2026-12-03T10:26:17.1308796Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.1309366Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.1309710Z 3b257888febe: Waiting
+2026-12-03T10:26:17.1310278Z 7371bd933966: Waiting
+2026-12-03T10:26:17.1310631Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.1312198Z 40748add9f4f: Waiting
+2026-12-03T10:26:17.2301943Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.2302448Z c088b11f575c: Waiting
+2026-12-03T10:26:17.2302684Z 4f4fb700ef54: Waiting
+2026-12-03T10:26:17.2302960Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.2303196Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.2303469Z 3b257888febe: Waiting
+2026-12-03T10:26:17.2303672Z 7371bd933966: Waiting
+2026-12-03T10:26:17.2303905Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.2304508Z 40748add9f4f: Waiting
+2026-12-03T10:26:17.2305188Z d60a0b197832: Waiting
+2026-12-03T10:26:17.2305513Z 0a69011ed158: Waiting
+2026-12-03T10:26:17.3304884Z 7371bd933966: Waiting
+2026-12-03T10:26:17.3305537Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.3306399Z 40748add9f4f: Waiting
+2026-12-03T10:26:17.3307586Z d60a0b197832: Waiting
+2026-12-03T10:26:17.3308844Z 0a69011ed158: Waiting
+2026-12-03T10:26:17.3309185Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.3310249Z c088b11f575c: Waiting
+2026-12-03T10:26:17.3310798Z 4f4fb700ef54: Waiting
+2026-12-03T10:26:17.3311694Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.3312039Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.3312527Z 3b257888febe: Waiting
+2026-12-03T10:26:17.4305072Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.4305456Z 3b257888febe: Waiting
+2026-12-03T10:26:17.4305684Z 7371bd933966: Waiting
+2026-12-03T10:26:17.4305889Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.4306104Z 40748add9f4f: Waiting
+2026-12-03T10:26:17.4306307Z d60a0b197832: Waiting
+2026-12-03T10:26:17.4307197Z 0a69011ed158: Waiting
+2026-12-03T10:26:17.4307398Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.4307612Z c088b11f575c: Waiting
+2026-12-03T10:26:17.4307813Z 4f4fb700ef54: Waiting
+2026-12-03T10:26:17.4308303Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.5300813Z 7371bd933966: Waiting
+2026-12-03T10:26:17.5302309Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.5303442Z 40748add9f4f: Waiting
+2026-12-03T10:26:17.5304640Z d60a0b197832: Waiting
+2026-12-03T10:26:17.5304876Z 0a69011ed158: Waiting
+2026-12-03T10:26:17.5305085Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.5305284Z c088b11f575c: Waiting
+2026-12-03T10:26:17.5305479Z 4f4fb700ef54: Waiting
+2026-12-03T10:26:17.5305680Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.5305896Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.5306088Z 3b257888febe: Waiting
+2026-12-03T10:26:17.6310728Z d60a0b197832: Waiting
+2026-12-03T10:26:17.6325968Z 0a69011ed158: Waiting
+2026-12-03T10:26:17.6326881Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.6327282Z c088b11f575c: Waiting
+2026-12-03T10:26:17.6327842Z 4f4fb700ef54: Waiting
+2026-12-03T10:26:17.6328795Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.6329206Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.6329565Z 3b257888febe: Waiting
+2026-12-03T10:26:17.6329930Z 7371bd933966: Waiting
+2026-12-03T10:26:17.6330290Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.6330635Z 40748add9f4f: Waiting
+2026-12-03T10:26:17.7298172Z c088b11f575c: Waiting
+2026-12-03T10:26:17.7298821Z 4f4fb700ef54: Waiting
+2026-12-03T10:26:17.7299293Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.7299622Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.7299969Z 3b257888febe: Waiting
+2026-12-03T10:26:17.7300328Z 7371bd933966: Waiting
+2026-12-03T10:26:17.7300671Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.7301020Z 40748add9f4f: Layer already exists
+2026-12-03T10:26:17.7301396Z d60a0b197832: Waiting
+2026-12-03T10:26:17.7301739Z 0a69011ed158: Waiting
+2026-12-03T10:26:17.7302070Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.8304187Z 0a69011ed158: Layer already exists
+2026-12-03T10:26:17.8306071Z 14c5408403f7: Waiting
+2026-12-03T10:26:17.8306994Z c088b11f575c: Layer already exists
+2026-12-03T10:26:17.8307639Z 4f4fb700ef54: Layer already exists
+2026-12-03T10:26:17.8308165Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.8308615Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.8309108Z 3b257888febe: Layer already exists
+2026-12-03T10:26:17.8311376Z 7371bd933966: Waiting
+2026-12-03T10:26:17.8311940Z 973f258c6c07: Waiting
+2026-12-03T10:26:17.8312995Z d60a0b197832: Waiting
+2026-12-03T10:26:17.9301553Z dbe2b3b35b67: Waiting
+2026-12-03T10:26:17.9302093Z 94772bb8ea91: Waiting
+2026-12-03T10:26:17.9302743Z 7371bd933966: Waiting
+2026-12-03T10:26:17.9303167Z d60a0b197832: Waiting
+2026-12-03T10:26:17.9303514Z 14c5408403f7: Waiting
+2026-12-03T10:26:19.0299346Z 973f258c6c07: Pushed
+2026-12-03T10:26:19.1304079Z 94772bb8ea91: Pushed
+2026-12-03T10:26:19.1305864Z 14c5408403f7: Pushed
+2026-12-03T10:26:19.2306206Z 7371bd933966: Pushed
+2026-12-03T10:26:19.2306684Z dbe2b3b35b67: Pushed
+2026-12-03T10:26:19.3302598Z d60a0b197832: Pushed
+2026-12-03T10:26:21.6978255Z sha-76ceb07b54bc: digest: sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3 size: 856
+2026-12-03T10:26:23.4931665Z Image publiee : ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e392f1a70dda5a542ad12aae4b1e847e735c1d87763a427085fbbaa7dd3
+2026-12-03T10:26:23.5042945Z Post job cleanup.
+2026-12-03T10:26:23.6781078Z ##[group]Logout from ghcr.io
+2026-12-03T10:26:23.6858152Z [command]/usr/bin/docker logout ghcr.io
+2026-12-03T10:26:23.7054336Z Removing login credentials for ghcr.io
+2026-12-03T10:26:23.7098311Z ##[endgroup]
+2026-12-03T10:26:23.7099800Z ##[group]Post cache
+2026-12-03T10:26:23.7117305Z State not set
+2026-12-03T10:26:23.7126925Z ##[endgroup]
+2026-12-03T10:26:23.7471218Z Post job cleanup.
+2026-12-03T10:26:23.8178932Z [command]/usr/bin/git version
+2026-12-03T10:26:23.8236395Z git version 2.56.1
+2026-12-03T10:26:23.8337529Z Temporarily overriding HOME='/home/runner/work/_temp/eddc0f8b-0b77-42a7-a33f-5bcda67e4ce3' before making global git config changes
+2026-12-03T10:26:23.8360099Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:26:23.8379357Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tp4-devsecops-supply-chain/tp4-devsecops-supply-chain
+2026-12-03T10:26:23.8457200Z Removing SSH command configuration
+2026-12-03T10:26:23.8480707Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:26:23.8515188Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:26:23.9136473Z Removing HTTP extra header
+2026-12-03T10:26:23.9137309Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:26:23.9208939Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:26:23.9590251Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:26:23.9597128Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:26:23.9642673Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:26:24.0074257Z Evaluate and set job outputs
+2026-12-03T10:26:24.0080136Z Set output 'image'
+2026-12-03T10:26:24.0081481Z Cleaning up orphan processes

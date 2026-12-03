@@ -1,0 +1,10 @@
+Run GitHub Actions 47083227466 : https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47083227466
+branche : test/t1-secret-leak  commit : 0b49de4  evenement : push  conclusion : failure
+
+Secret scan (Gitleaks, historique complet)  ->  failure
+Scan IaC (Trivy config + Checkov)  ->  skipped
+Tests, SAST (Bandit) et SCA (pip-audit)  ->  skipped
+Security gate  ->  failure
+Build, scan d'image, SBOM et publication  ->  skipped
+Signature Cosign et SBOM attache  ->  skipped
+Deploiement (kind + Kyverno Enforce)  ->  skipped

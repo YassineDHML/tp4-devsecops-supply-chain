@@ -1,0 +1,30 @@
+### Registre local sur le reseau de kind
+registre : 172.21.0.3:5000 (hote : localhost:5001)
+
+### 1. Construction locale et push de l'image
+dev: digest: sha256:824bb129a68fa327b759918bb39ece217e76766a0994a21eba97acce495e5f35 size: 856
+image poussee : 172.21.0.3:5000/notes-api@sha256:824bb129a68fa327b759918bb39ece217e76766a0994a21eba97acce495e5f35
+
+### T3a : kubectl apply d'une image NON signee
+$ kubectl apply -f rendered/deployment.yaml
+Error from server: error when creating ".tools/tmp/t3/rendered/deployment.yaml": admission webhook "mutate.kyverno.svc-fail" denied the request: 
+
+resource Deployment/notes/notes-api was blocked due to the following policies 
+
+verify-image-signatures:
+  autogen-require-cosign-signature: 'failed to verify image 172.21.0.3:5000/notes-api@sha256:824bb129a68fa327b759918bb39ece217e76766a0994a21eba97acce495e5f35: .attestors[0].entries[0].keys: no signatures found'
+code de sortie kubectl : 1
+
+### T3b : image signee avec une AUTRE cle (attaquant)
+Pushing signature to: 172.21.0.3:5000/notes-api
+$ kubectl apply -f rendered/deployment.yaml
+Error from server: error when creating ".tools/tmp/t3/rendered/deployment.yaml": admission webhook "mutate.kyverno.svc-fail" denied the request: 
+
+resource Deployment/notes/notes-api was blocked due to the following policies 
+
+verify-image-signatures:
+  autogen-require-cosign-signature: 'failed to verify image 172.21.0.3:5000/notes-api@sha256:824bb129a68fa327b759918bb39ece217e76766a0994a21eba97acce495e5f35: .attestors[0].entries[0].keys: no matching signatures: invalid signature when validating ASN.1 encoded signature'
+code de sortie kubectl : 1
+
+### Aucune ressource creee
+No resources found in notes namespace.

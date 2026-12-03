@@ -1,0 +1,15 @@
+===== Manifeste du depot de depart (vulnerable) =====
+Applying 21 policy rule(s) to 1 resource(s)...
+policy require-pod-hardening -> resource notes/Deployment/notes-api failed:
+1 - autogen-disallow-latest-or-missing-tag validation error: Image interdite : un tag ou un digest explicite est requis et le tag ':latest' (mutable) est refuse. rule autogen-disallow-latest-or-missing-tag failed at path /spec/template/spec/containers/0/image/
+2 - autogen-disallow-privileged validation error: Mode privilegie interdit : securityContext.privileged doit etre false. rule autogen-disallow-privileged failed at path /spec/template/spec/containers/0/securityContext/privileged/
+3 - autogen-require-run-as-non-root validation error: Execution en root interdite : securityContext.runAsNonRoot doit etre true. rule autogen-require-run-as-non-root failed at path /spec/template/spec/containers/0/securityContext/runAsNonRoot/
+4 - autogen-disallow-privilege-escalation validation error: Escalade de privileges interdite : allowPrivilegeEscalation doit etre false. rule autogen-disallow-privilege-escalation failed at path /spec/template/spec/containers/0/securityContext/allowPrivilegeEscalation/
+5 - autogen-require-read-only-root-filesystem validation error: Systeme de fichiers racine inscriptible interdit : readOnlyRootFilesystem doit etre true. rule autogen-require-read-only-root-filesystem failed at path /spec/template/spec/containers/0/securityContext/readOnlyRootFilesystem/
+6 - autogen-require-drop-all-capabilities validation error: Les capabilities Linux doivent toutes etre supprimees : capabilities.drop: [ALL]. rule autogen-require-drop-all-capabilities failed at path /spec/template/spec/containers/0/securityContext/capabilities/
+7 - autogen-require-resource-limits validation error: Limites de ressources obligatoires : resources.limits.cpu et resources.limits.memory. rule autogen-require-resource-limits failed at path /spec/template/spec/containers/0/resources/
+pass: 0, fail: 7, warn: 0, error: 0, skip: 0 
+
+===== Manifeste durci (etape 2) =====
+Applying 21 policy rule(s) to 1 resource(s)...
+pass: 7, fail: 0, warn: 0, error: 0, skip: 0 

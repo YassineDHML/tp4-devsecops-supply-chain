@@ -1,0 +1,11 @@
+Run GitHub Actions 47085652932 : https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47085652932
+branche : main  commit : 76ceb07  evenement : push  conclusion : success
+
+Secret scan (Gitleaks, historique complet)  ->  success  (2026-12-03T10:24:03Z -> 2026-12-03T10:24:11Z)
+Scan IaC (Trivy config + Checkov)  ->  success  (2026-12-03T10:24:14Z -> 2026-12-03T10:24:55Z)
+Tests, SAST (Bandit) et SCA (pip-audit)  ->  success  (2026-12-03T10:24:13Z -> 2026-12-03T10:24:31Z)
+Build, scan d'image, SBOM et publication  ->  success  (2026-12-03T10:24:57Z -> 2026-12-03T10:26:26Z)
+Signature Cosign et SBOM attache  ->  success  (2026-12-03T10:26:31Z -> 2026-12-03T10:26:50Z)
+Import DefectDojo (bonus)  ->  skipped  (2026-12-03T10:26:27Z -> 2026-12-03T10:26:27Z)
+Deploiement (kind + Kyverno Enforce)  ->  success  (2026-12-03T10:26:55Z -> 2026-12-03T10:28:51Z)
+Security gate  ->  success  (2026-12-03T10:28:53Z -> 2026-12-03T10:28:56Z)
