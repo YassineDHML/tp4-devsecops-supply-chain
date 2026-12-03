@@ -1,0 +1,61 @@
+# Cloisonnement reseau du namespace "notes" : tout est interdit par defaut,
+# puis seuls les flux necessaires sont ouverts explicitement.
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: notes
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# Entrant : uniquement vers le port applicatif, depuis ce namespace ou depuis un
+# controleur d'ingress (namespace "ingress-nginx").
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-notes-api-ingress
+  namespace: notes
+spec:
+  podSelector:
+    matchLabels:
+      app: notes-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 5000
+---
+# Sortant : uniquement la resolution DNS (CoreDNS). L'application n'appelle aucun
+# service externe : aucun autre flux sortant n'est autorise.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: notes
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

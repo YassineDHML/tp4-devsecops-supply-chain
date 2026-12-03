@@ -2,3 +2,9 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: notes
+  labels:
+    # Pod Security Admission (controle natif de Kubernetes) : le profil "restricted"
+    # est signale (warn/audit). C'est Kyverno (policies/) qui REFUSE (Enforce) :
+    # un seul point de decision, avec des messages explicites.
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

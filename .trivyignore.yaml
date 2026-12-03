@@ -1,0 +1,10 @@
+# Exceptions Trivy (analyse IaC). Chaque exception est LIMITEE a un fichier et justifiee.
+misconfigurations:
+  - id: KSV-0125
+    paths:
+      - k8s/deployment.yaml
+    statement: >-
+      Regle "images issues d'un registre de confiance" (severite MEDIUM, non bloquante).
+      La liste par defaut ne contient pas ghcr.io, registre du depot. La confiance est
+      garantie plus fortement par Kyverno (policies/) : seule une image signee par la
+      cle Cosign de la CI, referencee par digest, est admise dans le namespace.

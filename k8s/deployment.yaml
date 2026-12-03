@@ -15,19 +15,72 @@ spec:
       labels:
         app: notes-api
     spec:
+      serviceAccountName: notes-api
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: notes-api
-          image: ghcr.io/yassinedhml/tp4-notes-api:latest
+          # Reference IMMUABLE (digest SHA-256), jamais ":latest". Le digest ci-dessous
+          # est remplace par celui de l'image construite et signee par la CI
+          # (scripts/render-manifests.sh) ; Kyverno verifie la signature de ce digest.
+          image: ghcr.io/yassinedhml/tp4-notes-api@sha256:0000000000000000000000000000000000000000000000000000000000000000
           imagePullPolicy: Always
           ports:
-            - containerPort: 5000
+            - name: http
+              containerPort: 5000
           securityContext:
-            privileged: true
-            runAsUser: 0
-            allowPrivilegeEscalation: true
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
           env:
-            - name: API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: notes-api-secret
-                  key: API_KEY
+            # Cle d'API lue depuis un fichier (secret monte en lecture seule)
+            - name: API_KEY_FILE
+              value: /run/secrets/notes-api/API_KEY
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          volumeMounts:
+            # Racine en lecture seule : seuls ces volumes sont inscriptibles
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: api-key
+              mountPath: /run/secrets/notes-api
+              readOnly: true
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: api-key
+          secret:
+            secretName: notes-api-secret
+            defaultMode: 0440
