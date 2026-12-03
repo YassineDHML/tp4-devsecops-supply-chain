@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Étudiant** | Yassine Dahmoul — GRP1 |
+| **Étudiants** | Yassine Dahmoul, Mohamed Sahbi Ben Kalaia, Mohamed Dhia Medini, Takoua Ayadi — GRP1 |
 | **Encadrante** | Saloua BEN YAHIA |
 | **Date** | 3 décembre 2026 |
 | **Projet** | *Notes API* — application web Python/Flask (API REST + interface front-end), issue de la série de TP DevSecOps |
-| **Dépôt** | [`YassineDHML/tp4-devsecops-supply-chain`](https://github.com/YassineDHML/tp4-devsecops-supply-chain) (dépôt **privé**, voir [§11.5](#115-dépôt-privé-et-accès-de-lenseignante)) |
+| **Dépôt** | [`YassineDHML/tp4-devsecops-supply-chain`](https://github.com/YassineDHML/tp4-devsecops-supply-chain) (dépôt **public** ; paquet d'images GHCR **privé**, voir [§11.5](#115-visibilité-du-dépôt-et-du-registre)) |
 | **Plateforme CI/CD** | GitHub Actions (registre d'images : GHCR) |
 | **Outils** | Gitleaks 8.30.1 · SOPS 3.13.3 / Age 1.x · Trivy 0.77.0 · Checkov 3.4.14 · Syft 1.57.2 · Cosign 3.1.6 · kind 0.33.0 (Kubernetes 1.37) · Kyverno 1.19.2 · DefectDojo 3.5.400 · pytest 9.2.0 · Bandit 1.9.4 · pip-audit 2.10.1 |
 
@@ -539,13 +539,13 @@ Pour que Kyverno vérifie une image d'un registre local en HTTP sans affaiblir l
 
 Le tout premier `docker push` vers GHCR a été refusé (`error from registry: denied`) alors que la connexion réussissait et que le jeton avait `packages: write`. Un test minimal sur une branche jetable (quatre images vides) a montré que le compte, le jeton et le nom du paquet fonctionnent. Après ce test (qui a créé le paquet), la ré-exécution du job `build` a réussi. La cause exacte n'est pas établie avec certitude (probablement liée à la création initiale du paquet). **Conséquence pratique** : le premier déploiement sur un nouveau compte peut nécessiter une ré-exécution. Ce test a créé des paquets résiduels dans GHCR (`tp4-diag-a`, `tp4-diag-d`, `tp4-devsecops-supply-chain/notes-api`, ainsi que le tag `diag` du paquet `tp4-notes-api`), contenant uniquement des images vides : le jeton disponible ne permet pas de les supprimer, ils sont à supprimer depuis l'interface GitHub (Packages).
 
-### 11.5 Dépôt privé et accès de l'enseignante
+### 11.5 Visibilité du dépôt et du registre
 
-Le dépôt est **privé** : la création en dépôt public n'a pas été autorisée par l'environnement d'exécution, et le privé est le choix le plus prudent. Conséquences traitées : le registre GHCR est privé (Kyverno et le kubelet reçoivent des identifiants de lecture éphémères : `imagePullSecrets` et `imageRegistryCredentials`) ; les environnements et la protection de branche restent disponibles. **À faire pour le rendu** : inviter l'enseignante comme collaboratrice du dépôt, ou le passer en public (`gh repo edit --visibility public`) si l'on accepte d'exposer le code et l'historique de départ (qui contient les fausses clés fictives).
+Le dépôt a été **créé en privé** (la création directe en dépôt public n'a pas été autorisée par l'environnement d'exécution), puis **passé en public par l'étudiant** pour le rendu : le code, l'historique de départ (qui contient les fausses clés fictives), les pipelines et les branches de preuve sont donc consultables sans compte, ce qui a permis de produire les captures d'écran de l'interface GitHub du compte rendu. **Le paquet d'images GHCR est resté privé** (un jeton anonyme n'obtient aucun accès à `ghcr.io/yassinedhml/tp4-notes-api`) : Kyverno et le kubelet continuent de recevoir des identifiants de lecture éphémères (`imagePullSecrets` et `imageRegistryCredentials`). Rendre l'image publique est possible depuis les réglages du paquet, mais n'est pas nécessaire. Le passage en public n'a pas modifié les secrets, qui restent dans l'environnement protégé `release`.
 
 ### 11.6 Dependabot : effet de bord annulé
 
-J'avais ajouté une configuration Dependabot. Elle a immédiatement ouvert 4 pull requests et déclenché une dizaine d'exécutions de CI inutiles sur un dépôt privé aux minutes comptées. Les exécutions ont été annulées, les 4 PR fermées (branches supprimées) et la configuration retirée du dépôt (commit `dc34f48`). Le déclenchement de la CI sur `push` est aussi restreint à `main` et `test/**`.
+J'avais ajouté une configuration Dependabot. Elle a immédiatement ouvert 4 pull requests et déclenché une dizaine d'exécutions de CI inutiles sur un dépôt alors privé, aux minutes de CI comptées. Les exécutions ont été annulées, les 4 PR fermées (branches supprimées) et la configuration retirée du dépôt (commit `dc34f48`). Le déclenchement de la CI sur `push` est aussi restreint à `main` et `test/**`.
 
 ### 11.7 Autres points
 

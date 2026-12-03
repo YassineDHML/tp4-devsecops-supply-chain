@@ -230,7 +230,6 @@ def build_specs():
     add("t_dd_etat", "Git Bash - etat final de DefectDojo", read("evidence/step5-defectdojo/03-etat-final-de-linstance.txt"))
     add("t_gouvernance", "Git Bash - protection de la branche et environnement release",
         sel(read("evidence/gouvernance/01-protection-branche-et-environnement-release.txt")))
-    add("t_gitlog", "Git Bash - historique du depot", read("captures-src/git-log-graph.txt"))
     add("t_runs", "Git Bash - exécutions du pipeline", read("captures-src/gh-run-list-curated.txt"))
     add("t_sbom", "Git Bash - SBOM CycloneDX genere par Syft", read("captures-src/sbom-resume.txt"))
     add("t_tests_app", "Git Bash - tests unitaires de l'application", read("captures-src/pytest.txt"))

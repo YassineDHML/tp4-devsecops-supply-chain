@@ -117,7 +117,10 @@
 
   \vspace{1.6cm}
   Présenté par :\\[0.15cm]
-  {\large\bfseries Yassine Dahmoul}\\[0.35cm]
+  {\large\bfseries Yassine Dahmoul}\\[0.05cm]
+  {\large\bfseries Mohamed Sahbi Ben Kalaia}\\[0.05cm]
+  {\large\bfseries Mohamed Dhia Medini}\\[0.05cm]
+  {\large\bfseries Takoua Ayadi}\\[0.35cm]
   Encadrante : Saloua BEN YAHIA
 
   \vfill
@@ -191,14 +194,14 @@ Gouvernance (bonus) & DefectDojo & Agrégation, déduplication et suivi des vuln
 \textbf{Élément} & \textbf{Détail} \\
 \midrule
 Plateforme CI/CD & GitHub Actions (exécuteurs \code{ubuntu-latest}) \\
-Dépôt & \href{https://github.com/YassineDHML/tp4-devsecops-supply-chain}{\code{YassineDHML/tp4-devsecops-supply-chain}} (dépôt \textbf{privé}) \\
+Dépôt & \href{https://github.com/YassineDHML/tp4-devsecops-supply-chain}{\code{YassineDHML/tp4-devsecops-supply-chain}} (dépôt \textbf{public}) \\
 Application & \emph{Notes API} : API REST et interface web (Python 3.13, Flask, gunicorn) \\
 Secrets & Gitleaks 8.30.1 (pre-commit et CI) ; SOPS 3.13.3 et Age \\
 IaC & Trivy 0.77.0 (\code{trivy config}) ; Checkov 3.4.14 \\
 Contrôles applicatifs & pytest 9.2.0, Bandit 1.9.4, pip-audit 2.10.1, Trivy (image) \\
 SBOM et signature & Syft 1.57.2 (CycloneDX) ; Cosign 3.1.6 \\
 Cluster et politiques & kind 0.33.0 (Kubernetes 1.37) ; Kyverno 1.19.2 \\
-Registre d'images & GitHub Container Registry (\code{ghcr.io}), privé \\
+Registre d'images & GitHub Container Registry (\code{ghcr.io}), paquet \textbf{privé} \\
 Agrégation (bonus) & DefectDojo 3.5.400 (Docker) \\
 \bottomrule
 \end{tabularx}
@@ -365,6 +368,12 @@ sans Docker non plus, il \textbf{refuse le commit} (échec fermé).
 \end{enumerate}
 
 \figshot{t_sops.png}{0.92}{Secret chiffré versionné dans Git ; déchiffrement avec la clé Age (valeur non affichée) ; échec sans la clé.}{fig:sops}
+
+\noindent Le dépôt étant public, le fichier chiffré est visible sur GitHub (Figure~\ref{fig:gh-secret}) : la valeur
+est illisible, seule la clé \emph{publique} Age (\code{recipient}) y figure, et la clé privée n'est nulle part dans
+le dépôt.
+
+\figshot{g_secret_chiffre.png}{0.92}{Fichier \code{secrets/notes-api-secret.enc.yaml} tel qu'il apparaît sur GitHub : valeur chiffrée \code{ENC[AES256\_GCM,...]}.}{fig:gh-secret}
 
 \paragraph{Pourquoi l'historique n'est pas réécrit.} Les trois empreintes de fuite historiques sont listées dans
 \code{.gitleaksignore} (commit + fichier + règle + ligne). Ce choix est assumé : la clé est révoquée, donc la retirer
@@ -642,7 +651,19 @@ Les \textbf{contrôles négatifs} du job \code{deploy} prouvent que la barrière
 dure \textbf{environ 5 minutes} (Figure~\ref{fig:runs}).
 
 \figshot{t_runs.png}{0.92}{Exécutions du pipeline : les échecs sont ceux des scénarios T1 et T2 et de trois incidents corrigés (§\ref{sec:diff}) ; les runs de \code{main} récents sont verts.}{fig:runs}
-\figshot{t_gitlog.png}{0.92}{Historique du dépôt : commits de départ, puis une étape par commit, et branches de preuve.}{fig:gitlog}
+\figshot{g_actions.png}{0.78}{Liste des exécutions du pipeline sur GitHub Actions (y compris les incidents corrigés, l'essai de diagnostic GHCR et les exécutions Dependabot annulées).}{fig:gh-actions}
+
+\paragraph{Le dépôt sur GitHub.} Le dépôt est public : la Figure~\ref{fig:gh-repo} montre l'arborescence et le
+statut vert du dernier commit. L'historique (Figure~\ref{fig:gh-commits}) reprend les quatre commits de départ puis
+une étape par commit ; la colonne de statut affiche le nombre de contrôles réussis (\emph{7/8} sur les commits de
+\code{main} dont le pipeline est complet, \emph{5/7} ou \emph{4/7} sur les incidents d'avant correction). La
+Figure~\ref{fig:gh-branches} compare les statuts par branche : \code{main} est vert, alors que les branches de
+preuve échouent exactement là où elles le doivent (\code{test/t1-secret-leak} : \emph{0/7}, aucun contrôle ne
+passe ; \code{test/t2-privileged} : \emph{2/7}).
+
+\figshot{g_repo.png}{0.85}{Page d'accueil du dépôt public : fichiers du projet et statut du dernier commit.}{fig:gh-repo}
+\figshot{g_commits.png}{0.78}{Historique de \code{main} sur GitHub : commits de départ, une étape par commit, et nombre de contrôles réussis.}{fig:gh-commits}
+\figshot{g_branches.png}{0.92}{Branches du dépôt et statut des contrôles : \code{main} vert, branches de preuve en échec attendu.}{fig:gh-branches}
 
 % ---------------------------------------------------------------------------
 \section{Partie V -- Bonus : Agrégation avec DefectDojo (Étape 5)}
@@ -703,6 +724,8 @@ générés aléatoirement, jamais valides).
 être contournée}.
 
 \figshot{t_t1_ci.png}{0.92}{T1 : en CI, \code{secret-scan} échoue et tous les jobs suivants sont ignorés.}{fig:t1c}
+\figshot{g_run_t1.png}{0.80}{T1 sur GitHub Actions : le graphe du pipeline s'arrête au premier job (\code{Secret scan} en échec), les cinq suivants sont ignorés.}{fig:gh-t1}
+\figshot{g_job_t1.png}{0.80}{T1 : détail du job \code{Secret scan} ; l'étape Gitleaks est celle qui échoue.}{fig:gh-t1job}
 
 \subsection{T2 -- Manifeste avec \texttt{privileged: true}}
 Une modification d'une ligne (\code{privileged: false} $\rightarrow$ \code{true}) sur la branche
@@ -713,6 +736,8 @@ l'infrastructure, pas du code (Figure~\ref{fig:t2c}).
 
 \figshot{t_t2_local.png}{0.92}{T2 : analyse IaC locale du manifeste modifié (diff, puis échec de Trivy et Checkov).}{fig:t2l}
 \figshot{t_t2_ci.png}{0.92}{T2 : en CI, le scan IaC échoue et le job de construction n'est pas exécuté.}{fig:t2c}
+\figshot{g_run_t2.png}{0.80}{T2 sur GitHub Actions : \code{Scan IaC} en échec, \code{Build}, \code{Signature} et \code{Déploiement} ignorés (aucune image construite).}{fig:gh-t2}
+\figshot{g_job_t2.png}{0.80}{T2 : détail du job \code{Scan IaC (Trivy config + Checkov)}.}{fig:gh-t2job}
 
 \subsection{T3 -- Image construite localement, poussée, \texttt{kubectl apply}}
 Le \og développeur \fg{} construit l'image sur son poste, la pousse dans un registre local joint au réseau de kind
@@ -732,6 +757,17 @@ Le run~\href{https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/r
 (\code{main}) réussit entièrement (Figure~\ref{fig:t4j}).
 
 \figshot{t_t4_jobs.png}{0.92}{T4 : tous les jobs du pipeline réussissent, \code{Security gate} est vert.}{fig:t4j}
+
+\noindent Sur GitHub, la page du run (Figure~\ref{fig:gh-t4}) affiche le graphe complet du pipeline, la durée
+totale (\textbf{4 min 57 s}) et les \textbf{cinq artefacts} produits, dont \code{rapport-image-et-sbom}, qui contient
+le SBOM CycloneDX. Les pages de détail des jobs montrent chaque étape : construction, scan Trivy et SBOM
+(Figure~\ref{fig:gh-build}), puis signature (Figure~\ref{fig:gh-sign}), puis déploiement avec ses deux contrôles
+négatifs (Figure~\ref{fig:gh-deploy}).
+
+\figshot{g_run_t4.png}{0.80}{T4 sur GitHub Actions : tous les jobs sont verts, \code{Import DefectDojo} est ignoré par conception, cinq artefacts de rapport.}{fig:gh-t4}
+\figshot{g_job_build.png}{0.80}{T4 : étapes du job \emph{Build} (construction, scan Trivy de l'image, SBOM Syft, publication).}{fig:gh-build}
+\figshot{g_job_sign.png}{0.80}{T4 : étapes du job \emph{Signature} (signature, attestation du SBOM, vérification).}{fig:gh-sign}
+\figshot{g_job_deploy.png}{0.80}{T4 : étapes du job \emph{Déploiement} ; les deux contrôles négatifs sont des étapes à part entière.}{fig:gh-deploy}
 
 \begin{table}[H]
 \centering
@@ -754,7 +790,9 @@ barrière active & deux contrôles négatifs refusés (Figure~\ref{fig:t4n}) \\
 \figshot{t_t4_deploy_neg.png}{0.92}{T4 : contrôle négatif 1 (image \code{nginx} non signée) et 2 (image signée mais pod privilégié) : refusés par Kyverno dans le pipeline.}{fig:t4n}
 \figshot{t_t4_deploy_ok.png}{0.92}{T4 : déploiement de l'image signée, pod \code{Running}, digest exécuté, politiques actives, test de l'API.}{fig:t4d}
 
-\noindent Le dernier pipeline complet sur \code{main} (run~\href{https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47090066668}{47090066668}, dernier commit) est également entièrement vert.
+\noindent Le pipeline de la version du compte rendu précédant l'ajout des captures GitHub (commit \code{3e89fe9}, run~\href{https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47094468146}{47094468146}) est également entièrement vert (Figure~\ref{fig:gh-last}) : les modifications de documentation passent par le même pipeline que le code.
+
+\figshot{g_run_dernier.png}{0.80}{Pipeline d'un commit de documentation sur \code{main} : le \code{Security gate} est vert.}{fig:gh-last}
 
 \subsection{T5 -- Une branche ne peut pas signer}
 Pour étayer la thèse \og la clé de signature n'est utilisable que par la CI de \code{main} \fg{}, un workflow
@@ -763,6 +801,7 @@ minimal sur la branche \code{test/t5-sign-from-branch} déclare \code{environmen
 exposé au code de la branche (Figure~\ref{fig:t5}).
 
 \figshot{t_t5.png}{0.92}{T5 : \og Branch is not allowed to deploy to release \fg{} : le job n'exécute aucune étape.}{fig:t5}
+\figshot{g_run_t5.png}{0.80}{T5 sur GitHub Actions : l'annotation du refus par les règles de protection de l'environnement \code{release}.}{fig:gh-t5}
 
 % ---------------------------------------------------------------------------
 \section{Synthèse Technique}
@@ -862,10 +901,13 @@ protection de branche, la relecture, les journaux d'audit et la rotation des cl�
         minimal sur une branche jetable a montré que compte, jeton et nom de paquet fonctionnent ; après ce test, la
         ré-exécution a réussi. Cause exacte non établie. Le test a laissé des paquets vides résiduels dans GHCR, à
         supprimer depuis l'interface GitHub.
-  \item \textbf{Dépôt privé.} La création en dépôt public n'a pas été autorisée par l'environnement d'exécution ;
-        le dépôt est privé. Conséquence traitée : Kyverno et le kubelet reçoivent des identifiants de lecture
-        éphémères (\code{imagePullSecrets}, \code{imageRegistryCredentials}). À faire pour le rendu : inviter
-        l'enseignante comme collaboratrice ou passer le dépôt en public.
+  \item \textbf{Visibilité du dépôt et du registre.} Le dépôt a été créé en privé (la création directe en
+        public n'a pas été autorisée par l'environnement d'exécution), puis passé en \textbf{public} par
+        l'étudiant pour le rendu : code, historique de départ (fausses clés fictives), pipelines et branches de
+        preuve sont consultables sans compte, ce qui a permis les captures de l'interface GitHub
+        (§\ref{sec:validation}). Le \textbf{paquet d'images GHCR est resté privé} : Kyverno et le kubelet
+        continuent de recevoir des identifiants de lecture éphémères (\code{imagePullSecrets},
+        \code{imageRegistryCredentials}).
   \item \textbf{Dependabot : effet de bord annulé.} Une configuration Dependabot ajoutée a ouvert 4 pull requests et
         lancé des exécutions inutiles ; tout a été annulé, les PR fermées et la configuration retirée.
   \item \textbf{Course au démarrage de Kyverno.} Un run a échoué sur \code{connection refused} du webhook de
@@ -961,7 +1003,10 @@ RAPPORT.md                        rapport detaille (format Markdown)
 
 \paragraph{Nature des captures.} Les figures \og terminal \fg{} sont le rendu graphique de sorties réelles (journaux
 de pipeline et sorties de commandes conservés dans \code{evidence/} et \code{docs/compte-rendu/captures-src/}) ;
-\code{docs/compte-rendu/tools/make\_captures.py} se limite à sélectionner des lignes et à les colorer. La capture de
-l'interface web est un rendu réel de l'application dans un navigateur.
+\code{docs/compte-rendu/tools/make\_captures.py} se limite à sélectionner des lignes et à les colorer. Les captures
+\og GitHub \fg{} (figures dont le nom commence par \code{g\_}) sont des rendus réels, sans retouche, des pages
+\textbf{publiques} du dépôt chargées dans Chrome sans connexion (\code{docs/compte-rendu/tools/make\_github\_captures.py}) ;
+les journaux détaillés des jobs, réservés aux utilisateurs connectés, sont fournis par les captures de terminal
+correspondantes. La capture de l'interface web est un rendu réel de l'application dans un navigateur.
 
 \end{document}
