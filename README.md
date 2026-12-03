@@ -5,6 +5,7 @@ aucun artefact ne peut s'exécuter dans le cluster Kubernetes s'il n'a pas été
 signé par le pipeline CI/CD**.
 
 > Rapport complet (explications, preuves, résultats des tests T1 à T4) : **[RAPPORT.md](RAPPORT.md)**.
+> Compte rendu au format PDF (avec captures) : **[Compte_Rendu_TP4_DevSecOps.pdf](Compte_Rendu_TP4_DevSecOps.pdf)** (sources LaTeX : `docs/compte-rendu/`).
 
 ## Ce que fait la chaîne
 

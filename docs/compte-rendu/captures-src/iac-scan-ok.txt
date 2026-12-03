@@ -1,0 +1,34 @@
+==============================================================
+ Trivy config : echec si severite HIGH ou CRITICAL  (cible : k8s)
+==============================================================
+
+Report Summary
+
+┌─────────────────────┬────────────┬───────────────────┐
+│       Target        │    Type    │ Misconfigurations │
+├─────────────────────┼────────────┼───────────────────┤
+│ deployment.yaml     │ kubernetes │         0         │
+├─────────────────────┼────────────┼───────────────────┤
+│ namespace.yaml      │ kubernetes │         0         │
+├─────────────────────┼────────────┼───────────────────┤
+│ networkpolicy.yaml  │ kubernetes │         0         │
+├─────────────────────┼────────────┼───────────────────┤
+│ service.yaml        │ kubernetes │         0         │
+├─────────────────────┼────────────┼───────────────────┤
+│ serviceaccount.yaml │ kubernetes │         0         │
+└─────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+==============================================================
+ Checkov : echec si un controle echoue  (cible : k8s)
+==============================================================
+kubernetes scan results:
+
+Passed checks: 92, Failed checks: 0, Skipped checks: 0
+
+
+
+SCAN IaC : OK (aucune non-conformite bloquante).

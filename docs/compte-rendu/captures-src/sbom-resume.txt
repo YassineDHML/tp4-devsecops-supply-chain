@@ -1,0 +1,16 @@
+$ python resume_sbom.py evidence/T4-pipeline/04-sbom.cdx.json
+format : CycloneDX 1.7   genere par : syft 1.57.2
+composants : 2765   file=2668  library=95  application=1  operating-system=1
+
+Bibliotheques Python (8) :
+  blinker          1.9.0
+  click            8.5.0
+  flask            3.1.3
+  gunicorn         26.2.0
+  itsdangerous     2.2.0
+  jinja2           3.1.6
+  markupsafe       3.0.4
+  werkzeug         3.1.9
+
+Paquets Debian : 87  (apt, bash, coreutils, libc6, openssl...)
+Systeme : debian 13.8

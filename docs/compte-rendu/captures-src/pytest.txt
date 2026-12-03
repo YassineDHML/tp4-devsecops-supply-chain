@@ -1,0 +1,30 @@
+$ pytest --cov=app --cov-report=term-missing
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Youssef\Desktop\TP4 Devsecops\.tools\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Youssef\Desktop\TP4 Devsecops
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.14.9, cov-7.0.0
+collecting ... collected 10 items
+
+tests/test_app.py::test_healthz PASSED                                   [ 10%]
+tests/test_app.py::test_index_page PASSED                                [ 20%]
+tests/test_app.py::test_create_and_list_notes PASSED                     [ 30%]
+tests/test_app.py::test_create_note_validation PASSED                    [ 40%]
+tests/test_app.py::test_get_unknown_note PASSED                          [ 50%]
+tests/test_app.py::test_sql_injection_is_inert PASSED                    [ 60%]
+tests/test_app.py::test_admin_requires_api_key PASSED                    [ 70%]
+tests/test_app.py::test_admin_with_api_key PASSED                        [ 80%]
+tests/test_app.py::test_admin_closed_when_no_key_configured PASSED       [ 90%]
+tests/test_app.py::test_load_api_key_from_env_and_file PASSED            [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.0-final-0 _______________
+
+Name         Stmts   Miss  Cover   Missing
+------------------------------------------
+app\app.py     102      1    99%   161
+------------------------------------------
+TOTAL          102      1    99%
+============================= 10 passed in 0.58s ==============================

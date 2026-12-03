@@ -1,0 +1,19 @@
+$ kubectl get nodes
+NAME                STATUS   ROLES           AGE   VERSION
+tp4-control-plane   Ready    control-plane   73m   v1.37.0
+
+$ kubectl -n kyverno get pods
+NAME                                             READY   STATUS    RESTARTS   AGE
+kyverno-admission-controller-7d999b5798-2j8k7    1/1     Running   0          73m
+kyverno-background-controller-6ccc87f6d9-p4bvg   1/1     Running   0          73m
+kyverno-cleanup-controller-7d875b7bc7-7f8xq      1/1     Running   0          73m
+kyverno-reports-controller-79bd5dfc55-c26pv      1/1     Running   0          73m
+
+$ kubectl get clusterpolicy
+NAME                      ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+require-pod-hardening     true        true         True    71m   Ready
+verify-image-signatures   true        false        True    70m   Ready
+
+$ kubectl get namespace notes --show-labels
+NAME    STATUS   AGE   LABELS
+notes   Active   71m   kubernetes.io/metadata.name=notes,pod-security.kubernetes.io/audit=restricted,pod-security.kubernetes.io/warn=restricted

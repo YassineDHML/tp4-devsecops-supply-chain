@@ -19,3 +19,10 @@ keys.txt
 cosign.key
 *.dec.yaml
 *.dec.yml
+
+# Fichiers de compilation LaTeX (compte rendu)
+docs/compte-rendu/*.aux
+docs/compte-rendu/*.log
+docs/compte-rendu/*.toc
+docs/compte-rendu/*.out
+docs/compte-rendu/main.pdf

@@ -1,0 +1,11 @@
+$ gh run list --workflow "CI/CD Supply Chain securisee"   # extrait
+
+RUN          BRANCHE                    COMMIT   RESULTAT  SCENARIO
+47090066668  main                       bcb9a39  success   T4  run sur le dernier commit
+47089163755  main                       b2c7731  success   T4  dernier run sur main (apres correctif)
+47088258942  main                       3dbddc9  failure       course au demarrage de Kyverno (corrigee)
+47085652932  main                       76ceb07  success   T4  pipeline complet (code sain)
+47084668386  main                       de05f05  failure       1er essai : verifyImages sur registre prive
+47083311626  test/t2-privileged         a0bdf4a  failure   T2  privileged: true
+47083227466  test/t1-secret-leak        0b49de4  failure   T1  fausse cle AWS, hook contourne
+47083073761  main                       a3b62c4  failure       1er essai : push GHCR refuse

@@ -1,0 +1,967 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Paquets
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage[colorlinks=true,linkcolor={blue!50!black},urlcolor={blue!50!black}]{hyperref}
+
+\graphicspath{{figures/}{logos/}}
+
+% En-tete / pied de page (comme les comptes rendus des TP1 et TP2)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{TP4 Supply Chain et Policy-as-Code}
+\fancyhead[R]{Compte rendu}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Listings
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fixed,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  tabsize=4,
+  xleftmargin=0pt,
+  framexleftmargin=0pt,
+  aboveskip=6pt,
+  belowskip=8pt,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {û}{{\^u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {→}{{$\rightarrow$}}1 {°}{{$^\circ$}}1
+}
+\renewcommand{\lstlistingname}{Listing}
+\captionsetup[lstlisting]{labelsep=endash}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{label=---,leftmargin=*}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
+
+% Figure encadree : \figshot{fichier}{largeur}{legende}{etiquette}
+\newcommand{\figshot}[4]{%
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=#2\textwidth]{#1}}
+\caption{#3}
+\label{#4}
+\end{figure}}
+
+% Resultat attendu / observe
+\newcommand{\ok}{\textcolor{green!50!black}{\textbf{OK}}}
+
+% ===========================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% Page de garde
+% ---------------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent
+\begin{minipage}[c]{0.2\textwidth}
+  \includegraphics[width=\linewidth]{insat.jpg}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.56\textwidth}
+  \centering\small
+  RÉPUBLIQUE TUNISIENNE\\
+  Ministère de l'Enseignement Supérieur\\
+  et de la Recherche Scientifique\\
+  Université de Carthage\\
+  \textbf{Institut National des Sciences Appliquées}\\
+  \textbf{et de Technologie}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.2\textwidth}
+  \includegraphics[width=\linewidth]{ucar.jpg}
+\end{minipage}
+
+\vspace{2.6cm}
+\begin{center}
+  {\large\textsc{DevSecOps}}\\[0.4cm]
+  Spécialité : Génie Logiciel\\
+  Niveau : 5\textsuperscript{e} année
+
+  \vspace{1.4cm}
+  \rule{\textwidth}{0.4pt}\\[0.5cm]
+  {\huge\bfseries TP4 -- Supply Chain et Policy-as-Code}\\[0.4cm]
+  {\Large\bfseries Sécurisation de la Supply Chain Logicielle\\et Gouvernance Automatisée}\\[0.3cm]
+  \rule{\textwidth}{0.4pt}
+
+  \vspace{1.4cm}
+  {\large Chaîne de livraison Zero-Trust d'une application web Flask}\\[0.1cm]
+  Gitleaks, SOPS/Age, Trivy, Checkov, Syft, Cosign, Kyverno et DefectDojo
+
+  \vspace{1.6cm}
+  Présenté par :\\[0.15cm]
+  {\large\bfseries Yassine Dahmoul}\\[0.35cm]
+  Encadrante : Saloua BEN YAHIA
+
+  \vfill
+  \rule{0.55\textwidth}{0.4pt}\\[0.3cm]
+  \textbf{Année Universitaire : 2026 -- 2027}
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------------
+\section{Contexte et Objectifs}
+% ---------------------------------------------------------------------------
+Les TP précédents ont couvert la détection de vulnérabilités \emph{applicatives} (SAST, SCA, DAST) et leur
+automatisation dans un pipeline CI/CD. Un audit de sécurité révèle pourtant deux failles
+\textbf{critiques} qui ne sont pas des défauts du code, mais de la \textbf{chaîne de livraison} :
+
+\begin{enumerate}
+  \item un développeur peut déployer \textbf{à la main} une image non vérifiée directement sur le cluster ;
+  \item l'infrastructure de déploiement expose des \textbf{configurations trop permissives} (conteneur
+        privilégié, root, tag \code{:latest}\ldots) et des \textbf{secrets en clair}.
+\end{enumerate}
+
+Détecter ne suffit plus : il faut \textbf{prouver cryptographiquement} que ce qui s'exécute dans le cluster a
+été \emph{produit, analysé et signé par le pipeline}, et \textbf{refuser tout le reste}. C'est le principe
+\textbf{Zero-Trust} appliqué à la livraison : aucune image n'est de confiance par défaut.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\textbf{Domaine} & \textbf{Outils} & \textbf{Rôle dans la chaîne} \\
+\midrule
+Gestion des secrets & Gitleaks, SOPS / Age & Détection avant commit, blocage en CI, chiffrement des secrets applicatifs \\
+Sécurité IaC & Trivy config, Checkov & Audit statique des manifestes Kubernetes, durcissement des contextes d'exécution \\
+SBOM et signature & Syft, Cosign & Inventaire logiciel (SBOM) et signature cryptographique des images \\
+Policy-as-Code & Kind, Kyverno & Contrôle d'admission \emph{bloquant} (Enforce) : signatures et conformité des pods \\
+Gouvernance (bonus) & DefectDojo & Agrégation, déduplication et suivi des vulnérabilités multi-outils \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Vocabulaire}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Terme} & \textbf{Signification} \\
+\midrule
+\textbf{Supply chain logicielle} & Tout ce qui sépare le code source de son exécution : dépendances, build, registre d'images, manifestes, cluster. Une attaque sur un maillon compromet la production. \\
+\textbf{SBOM} & \emph{Software Bill of Materials} : inventaire de tous les composants d'une image. Il permet de savoir si une image est touchée par une CVE publiée après coup. Format : CycloneDX. \\
+\textbf{Digest} & Empreinte SHA-256 du contenu exact d'une image (\code{image@sha256:...}). Un \emph{tag} (\code{:latest}) peut être déplacé vers une autre image, un digest non. \\
+\textbf{Signature Cosign} & Signature numérique d'un digest, stockée dans le registre. Seul le détenteur de la clé privée peut la produire ; tout le monde peut la vérifier avec la clé publique. \\
+\textbf{SOPS / Age} & SOPS chiffre les \emph{valeurs} d'un fichier YAML (les clés restent lisibles) ; Age fournit la cryptographie (paire de clés). \\
+\textbf{Contrôle d'admission} & Composant de l'API Kubernetes qui accepte, modifie ou \textbf{refuse} un objet \emph{avant} sa création. Kyverno en est un. \\
+\textbf{ClusterPolicy, Enforce} & Politique Kyverno applicable au cluster. En mode Enforce, une violation \textbf{bloque} la requête ; en mode Audit, elle est seulement journalisée. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Environnement Technique}
+% ---------------------------------------------------------------------------
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Élément} & \textbf{Détail} \\
+\midrule
+Plateforme CI/CD & GitHub Actions (exécuteurs \code{ubuntu-latest}) \\
+Dépôt & \href{https://github.com/YassineDHML/tp4-devsecops-supply-chain}{\code{YassineDHML/tp4-devsecops-supply-chain}} (dépôt \textbf{privé}) \\
+Application & \emph{Notes API} : API REST et interface web (Python 3.13, Flask, gunicorn) \\
+Secrets & Gitleaks 8.30.1 (pre-commit et CI) ; SOPS 3.13.3 et Age \\
+IaC & Trivy 0.77.0 (\code{trivy config}) ; Checkov 3.4.14 \\
+Contrôles applicatifs & pytest 9.2.0, Bandit 1.9.4, pip-audit 2.10.1, Trivy (image) \\
+SBOM et signature & Syft 1.57.2 (CycloneDX) ; Cosign 3.1.6 \\
+Cluster et politiques & kind 0.33.0 (Kubernetes 1.37) ; Kyverno 1.19.2 \\
+Registre d'images & GitHub Container Registry (\code{ghcr.io}), privé \\
+Agrégation (bonus) & DefectDojo 3.5.400 (Docker) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Les images des outils sont \textbf{épinglées par digest}, les actions GitHub par \textbf{empreinte de
+commit}, et le manifeste d'installation de Kyverno est vérifié par son \textbf{SHA-256} avant d'être appliqué :
+la chaîne d'outils qui protège la chaîne de livraison est elle aussi protégée contre la modification.
+
+% ---------------------------------------------------------------------------
+\section{Architecture de la Chaîne}
+% ---------------------------------------------------------------------------
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm and 7mm,
+  box/.style={rectangle, rounded corners=3pt, draw=black!70, fill=blue!6, minimum height=9mm, minimum width=2.7cm, align=center, font=\footnotesize},
+  gate/.style={box, fill=red!8},
+  ok/.style={box, fill=green!10},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, black!70},
+  lab/.style={font=\scriptsize\itshape, black!70}
+]
+\node[box] (dev) {Poste développeur\\ \code{git commit}};
+\node[gate, right=of dev] (hook) {Hook pre-commit\\ Gitleaks};
+\node[gate, right=of hook] (sec) {\textbf{secret-scan}\\ Gitleaks, historique};
+\node[gate, below=of sec] (iac) {\textbf{iac-scan}\\ Trivy + Checkov};
+\node[gate, left=of iac] (app) {\textbf{app-checks}\\ tests, SAST, SCA};
+\node[box, below=of iac] (build) {\textbf{build}\\ Trivy image, SBOM Syft,\\ push GHCR};
+\node[ok, left=of build] (sign) {\textbf{sign}\\ Cosign sign + attest\\ \scriptsize(env. \code{release})};
+\node[ok, below=of sign] (deploy) {\textbf{deploy}\\ kind + Kyverno\\ SOPS, pod actif};
+\node[box, right=of deploy] (gate) {\textbf{security-gate}\\ agrège tout};
+\draw[arr] (dev) -- (hook);
+\draw[arr] (hook) -- (sec) node[midway, above, lab] {push};
+\draw[arr] (sec) -- (iac);
+\draw[arr] (sec.south west) -- ++(0,-2.5mm) -| (app.north);
+\draw[arr] (iac) -- (build);
+\draw[arr] (app.south) |- ($(build.west)+(0,3mm)$);
+\draw[arr] (build) -- (sign);
+\draw[arr] (sign) -- (deploy);
+\draw[arr] (deploy) -- (gate);
+\begin{scope}[on background layer]
+ \node[draw=black!40, dashed, rounded corners=4pt, fit=(sec)(iac)(app)(build)(sign)(deploy)(gate), inner sep=7mm, label={[font=\scriptsize\bfseries, black!60]north west:GitHub Actions}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Pipeline : un échec d'un contrôle (en rouge pâle) arrête tout avant la construction de l'image ; seule la branche \code{main} signe et déploie.}
+\label{fig:archi}
+\end{figure}
+
+\noindent Le cluster est la dernière barrière : \textbf{Kyverno en mode Enforce} vérifie que l'image est signée par
+la clé du pipeline (\code{verifyImages}) et que le pod respecte le durcissement. Si l'une des deux conditions
+manque, l'API Kubernetes \textbf{refuse} la création.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}clL@{}}
+\toprule
+\textbf{\#} & \textbf{Principe} & \textbf{Mise en œuvre} \\
+\midrule
+1 & Échouer fermé & \code{failurePolicy: Fail} du webhook Kyverno ; \code{security-gate} traite un job \og ignoré \fg{} comme un échec sur \code{main} ; le hook refuse le commit si Gitleaks est indisponible \\
+2 & Construire une fois & l'image scannée, signée et déployée est la \textbf{même} (même digest) \\
+3 & Moindre privilège & \code{permissions: contents: read} par défaut ; clés lisibles uniquement par les jobs de l'environnement \code{release} \\
+4 & Chaîne d'outils épinglée & images d'outils par digest, actions par commit, manifeste Kyverno par SHA-256 \\
+5 & Même contrôle partout & \code{iac-scan.sh}, \code{gitleaks-staged.sh}\ldots{} sont exécutés tels quels en local et en CI \\
+6 & Défense en profondeur & pre-commit, CI, puis admission : contourner une couche ne contourne pas les autres \\
+\bottomrule
+\end{tabularx}
+\caption{Principes de conception}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Dépôt de Départ et Audit Initial}
+% ---------------------------------------------------------------------------
+L'énoncé suppose un \og dépôt de départ fourni \fg{}. Aucun dépôt n'était joint : je l'ai donc
+\textbf{reconstitué conformément à la description} (quatre premiers commits de l'historique). Les valeurs
+sont \textbf{fictives}, générées aléatoirement pour ce TP.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{Commit} & \textbf{Contenu} & \textbf{Défaut volontaire} \\
+\midrule
+\code{fc547f7} & application Flask, tests, Dockerfile & clé d'API \textbf{en dur} dans \code{app/app.py} (ligne 18) \\
+\code{9c0c0b8} & manifestes Kubernetes & \code{privileged: true}, \code{runAsUser: 0}, \code{allowPrivilegeEscalation: true}, tag \code{:latest}, aucune limite, aucune NetworkPolicy, \textbf{\code{Secret} en clair} \\
+\code{47da93e} & fichier \code{.env} \og pour le développement \fg{} & la même clé, committée dans un fichier de configuration \\
+\code{2234962} & \og Retrait du \code{.env} du dépôt \fg{} & le fichier disparaît du dernier état \textbf{mais reste dans l'historique} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Le dernier commit illustre le piège classique : \textbf{supprimer un fichier ne révoque pas un secret}.
+L'audit initial confirme les trois fuites (Figure~\ref{fig:gl0}) et révèle 19 non-conformités Trivy (dont 3 HIGH) et
+20 échecs Checkov dans les manifestes (Figure~\ref{fig:iac0}).
+
+\figshot{t_depart_gitleaks.png}{0.92}{Gitleaks sur l'historique du dépôt de départ : 3 fuites dans 3 commits différents (valeurs masquées par \code{-{}-redact}).}{fig:gl0}
+\figshot{t_depart_iac.png}{0.92}{Trivy config (19 non-conformités) et Checkov (20 échecs, 71 réussis) sur les manifestes du dépôt de départ.}{fig:iac0}
+
+\paragraph{L'application.} \emph{Notes API} expose une API REST (\code{/api/notes}, \code{/healthz}) et une interface web
+(Figure~\ref{fig:ui}). Les routes sensibles (\code{DELETE}, \code{/api/admin/stats}) exigent l'en-tête \code{X-API-Key} :
+c'est cette clé qui était en dur. Les tests unitaires (10 tests, 99~\% de couverture, seuil CI à 90~\%) figurent
+en Figure~\ref{fig:pytest}.
+
+\figshot{t_app_ui.png}{0.55}{Interface web de \emph{Notes API} (capture réelle du conteneur construit par le pipeline).}{fig:ui}
+\figshot{t_tests_app.png}{0.92}{Tests unitaires et couverture de l'application (10 tests, 99~\%).}{fig:pytest}
+
+% ---------------------------------------------------------------------------
+\section{Partie I -- Verrouillage des Secrets (Étape 1)}
+% ---------------------------------------------------------------------------
+\subsection{Trois lignes de défense}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\textbf{Moment} & \textbf{Contrôle} & \textbf{Fichiers} \\
+\midrule
+Avant le commit & hook \textbf{pre-commit} Gitleaks sur les fichiers indexés & \code{.pre-commit-config.yaml}, \code{scripts/gitleaks-staged.sh} \\
+Dans la CI & job \code{secret-scan}, \textbf{premier} du pipeline, bloquant, \textbf{historique complet} & \code{.github/workflows/ci.yml} \\
+Au stockage & secret applicatif \textbf{chiffré} dans le dépôt (SOPS + Age) & \code{.sops.yaml}, \code{secrets/notes-api-secret.enc.yaml} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent La CI est indispensable en plus du hook : un hook local se \textbf{contourne} (\code{git commit -{}-no-verify},
+hook non installé, autre poste). Le scénario T1 (§\ref{sec:t1}) démontre les deux barrières.
+
+\subsection{Hook pre-commit et étape \texttt{secret-scan}}
+Le hook exécute \code{gitleaks git -{}-pre-commit -{}-staged} : seuls les fichiers \emph{indexés} sont analysés (rapide).
+Sans binaire \code{gitleaks}, le script utilise l'image Docker officielle épinglée par digest (la même que la CI) ;
+sans Docker non plus, il \textbf{refuse le commit} (échec fermé).
+
+\begin{lstlisting}[caption={Étape \texttt{secret-scan} de la CI (extrait)}]
+- uses: actions/checkout@...        # fetch-depth: 0 -> tout l'historique
+- run: docker run --rm -v "$PWD:/repo" -w /repo "$GITLEAKS_IMAGE" detect \
+         --source /repo --config /repo/.gitleaks.toml --log-opts="HEAD" \
+         --redact --exit-code 1 --report-format json \
+         --report-path /repo/ci-reports/gitleaks.json
+\end{lstlisting}
+
+\begin{itemize}
+  \item \code{fetch-depth: 0} : sans lui, seul le dernier commit est récupéré et un secret ancien passerait inaperçu ;
+  \item \code{-{}-log-opts="HEAD"} : tous les commits atteignables depuis le commit testé (\code{-{}-all} analyserait
+        aussi les branches de test T1, qui contiennent volontairement une fausse clé) ;
+  \item \code{-{}-redact} : la valeur du secret n'apparaît jamais dans les journaux ;
+  \item tous les autres jobs ont \code{needs: secret-scan} : \textbf{rien ne s'exécute tant que les secrets ne
+        sont pas validés}.
+\end{itemize}
+
+\subsection{Révocation, remplacement, externalisation}
+\begin{enumerate}
+  \item \textbf{Révocation} : la clé exposée est déclarée révoquée (en situation réelle, c'est la première action,
+        avant tout nettoyage Git : la clé est connue de tiers dès le premier \code{push}).
+  \item \textbf{Remplacement} : une \textbf{nouvelle} clé aléatoire est générée ; elle n'a jamais transité en clair
+        par le dépôt.
+  \item \textbf{Code} : la clé est lue depuis \code{API\_KEY} (local) ou \code{API\_KEY\_FILE} (secret Kubernetes
+        monté en fichier). Sans clé, les routes d'administration répondent \textbf{503} (échec fermé) ; la
+        comparaison utilise \code{hmac.compare\_digest} (temps constant). Les tests génèrent une clé aléatoire.
+  \item \textbf{Chiffrement SOPS/Age} : seule la valeur \code{stringData.API\_KEY} du manifeste \code{Secret} est
+        chiffrée ; le dépôt ne contient que la clé \textbf{publique} Age. La clé privée est hors dépôt (poste
+        et secret protégé \code{SOPS\_AGE\_KEY}). Le déploiement fait \code{sops decrypt | kubectl apply -f -} :
+        le secret en clair n'existe jamais sur disque.
+\end{enumerate}
+
+\figshot{t_sops.png}{0.92}{Secret chiffré versionné dans Git ; déchiffrement avec la clé Age (valeur non affichée) ; échec sans la clé.}{fig:sops}
+
+\paragraph{Pourquoi l'historique n'est pas réécrit.} Les trois empreintes de fuite historiques sont listées dans
+\code{.gitleaksignore} (commit + fichier + règle + ligne). Ce choix est assumé : la clé est révoquée, donc la retirer
+de l'historique n'ajoute pas de sécurité ; réécrire l'historique casse les clones et forks et ne retire pas la clé
+des copies existantes. Les entrées sont \textbf{exactes} : toute autre fuite reste détectée et bloquante.
+
+% ---------------------------------------------------------------------------
+\section{Partie II -- Sécurisation de l'Infrastructure as Code (Étape 2)}
+% ---------------------------------------------------------------------------
+\subsection{Analyse IaC bloquante dans la CI}
+Le script \code{scripts/iac-scan.sh}, identique en local et en CI, exécute deux moteurs sur \code{k8s/} :
+
+\begin{itemize}
+  \item \textbf{Trivy config} : échec si une non-conformité \textbf{HIGH ou CRITICAL} est trouvée
+        (\code{-{}-exit-code 1}) ; les niveaux inférieurs sont rapportés mais ne bloquent pas ;
+  \item \textbf{Checkov} : échec dès qu'\textbf{un} contrôle échoue (aucun \emph{soft-fail}).
+\end{itemize}
+
+\noindent Deux moteurs, car leurs catalogues se recoupent sans être identiques. Le job \code{iac-scan} est exigé par
+\code{build} : \textbf{un manifeste non conforme empêche toute construction d'image} (scénario T2). Sur le dépôt
+corrigé : Trivy \textbf{0} non-conformité restante (19 au départ), Checkov \textbf{92 réussis, 0 échec}
+(20 échecs au départ) (Figure~\ref{fig:iacok}).
+
+\figshot{t_iac_ok.png}{0.92}{Analyse IaC du dépôt corrigé : aucune non-conformité bloquante.}{fig:iacok}
+
+\subsection{Manifestes durcis : défauts corrigés}
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}LL@{}}
+\toprule
+\textbf{Défaut (départ)} & \textbf{Correction} & \textbf{Contrôles} \\
+\midrule
+\code{privileged: true} (évasion vers l'hôte) & \code{privileged: false} & Trivy KSV-0017 (HIGH), Checkov CKV\_K8S\_16, Kyverno \code{disallow-privileged} \\
+exécution en \textbf{root} & \code{runAsNonRoot: true}, UID/GID 10001 & KSV-0012/0105/0020/0021, CKV\_K8S\_40, \code{require-run-as-non-root} \\
+\code{allowPrivilege\-Escalation: true} & \code{false} & KSV-0001, CKV\_K8S\_20, \code{disallow-privilege-escalation} \\
+rootfs inscriptible & \code{readOnlyRootFilesystem: true} ; seuls \code{/data}, \code{/tmp} (\code{emptyDir} bornés) sont inscriptibles & KSV-0014 (HIGH), CKV\_K8S\_22, \code{require-read-only-root-filesystem} \\
+capabilities Linux par défaut & \code{drop: ["ALL"]} & KSV-0003/0004/0106, CKV\_K8S\_28/37, \code{require-drop-all-capabilities} \\
+pas de seccomp & \code{seccompProfile: RuntimeDefault} & KSV-0104, KSV-0030 \\
+aucune limite CPU/mémoire & \code{requests} et \code{limits} & KSV-0011/0015/0016/0018, CKV\_K8S\_10--13, \code{require-resource-limits} \\
+image \code{:latest} (tag mutable) & référence par \textbf{digest SHA-256}, \code{imagePullPolicy: Always} & KSV-0013, CKV\_K8S\_14/15, \code{disallow-latest-or-missing-tag} \\
+aucune NetworkPolicy & \code{default-deny-all} (entrant et sortant), entrant limité au port 5000, sortant limité au DNS & CKV2\_K8S\_6 \\
+\code{Secret} en clair, en variable d'environnement & secret chiffré SOPS, \textbf{monté en fichier} en lecture seule & Gitleaks, CKV\_K8S\_35 \\
+jeton de compte de service monté & \code{ServiceAccount} dédié, \code{automountServiceAccountToken: false} & CKV\_K8S\_38 \\
+aucune sonde & \code{readinessProbe} et \code{livenessProbe} & CKV\_K8S\_8/9 \\
+\bottomrule
+\end{tabularx}
+\caption{Les 12 défauts du dépôt de départ, leur correction et les contrôles qui les vérifient}
+\end{table}
+
+\begin{lstlisting}[caption={\texttt{k8s/deployment.yaml} (extrait durci)}]
+spec:
+  template:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: notes-api
+          image: ghcr.io/yassinedhml/tp4-notes-api@sha256:000...0   # remplace par la CI
+          imagePullPolicy: Always
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits:   {cpu: 500m, memory: 256Mi}
+\end{lstlisting}
+
+\paragraph{Le digest et son marqueur.} Le digest n'est connu qu'\emph{après} la construction ; il ne peut donc pas
+être écrit à la main. Le manifeste contient un digest marqueur invalide (un déploiement direct échoue de façon
+sûre) que \code{scripts/render-manifests.sh} remplace, dans le job \code{deploy}, par le digest de l'image qui
+vient d'être signée.
+
+\subsection{Image Docker}
+Le \code{Dockerfile} applique les mêmes principes : base \textbf{épinglée par digest}, \code{apt-get upgrade} des
+correctifs Debian, \textbf{\code{pip} désinstallé après usage} (plus d'installeur de paquets dans l'image),
+utilisateur \textbf{numérique} 10001 (Kubernetes ne peut pas vérifier \code{runAsNonRoot} avec un nom). Effet
+mesuré par Trivy sur la première version de l'image : \textbf{10 vulnérabilités HIGH/CRITICAL corrigibles}
+(4 paquets Debian et 6 bibliothèques embarquées dans \code{pip}, dont \code{certifi} CRITICAL) ; après correction : \textbf{0}.
+
+% ---------------------------------------------------------------------------
+\section{Partie III -- Chaîne de Confiance : SBOM et Signature (Étape 3)}
+% ---------------------------------------------------------------------------
+\subsection{SBOM avec Syft}
+Le job \code{build} génère, \emph{sur l'image qui va être publiée}, un SBOM CycloneDX : \textbf{2\,765 composants}
+(8 bibliothèques Python, 87 paquets Debian, 2\,668 fichiers, le système d'exploitation et l'application)
+(Figure~\ref{fig:sbom}). Il est conservé comme \textbf{artefact de build} et \textbf{attaché à l'image} sous forme
+d'attestation signée. Si une CVE est publiée demain, le SBOM indique \emph{sans réanalyse} quelles images sont
+concernées.
+
+\figshot{t_sbom.png}{0.80}{Résumé du SBOM CycloneDX 1.7 de l'image (fichier complet : \code{evidence/T4-pipeline/04-sbom.cdx.json}).}{fig:sbom}
+
+\subsection{Paire de clés Cosign et stockage protégé}
+\code{cosign generate-key-pair} produit \code{cosign.key} (privée, chiffrée par mot de passe) et \code{cosign.pub}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\textbf{Fichier} & \textbf{Où} & \textbf{Pourquoi} \\
+\midrule
+\code{cosign.key} (privée) & uniquement dans le secret \code{COSIGN\_PRIVATE\_KEY} (+ mot de passe \code{COSIGN\_PASSWORD}) de l'environnement GitHub \textbf{\code{release}} & seul le job \code{sign} peut signer \\
+\code{cosign.pub} (publique) & dans le dépôt et dans la politique Kyverno & tout le monde peut vérifier, personne ne peut signer \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent L'environnement \code{release} est \textbf{restreint à la branche \code{main}} : il joue le rôle des
+\og variables protégées \fg{} de l'énoncé (Figure~\ref{fig:gov}). Une branche ou un workflow modifié ne peut pas
+lire ces secrets (scénario T5).
+
+\figshot{t_gouvernance.png}{0.92}{Protection de la branche \code{main} (statut requis \code{Security gate}) et environnement \code{release} restreint à \code{main} ; seuls les \emph{noms} des secrets sont lisibles.}{fig:gov}
+
+\subsection{Signature, attestation et vérification}
+\begin{lstlisting}[caption={Job \texttt{sign} (environnement protégé, branche \texttt{main} uniquement)}]
+cosign sign   --key env://COSIGN_PRIVATE_KEY --use-signing-config=false \
+              --tlog-upload=false --new-bundle-format=false  "$IMAGE"
+cosign attest --key env://COSIGN_PRIVATE_KEY --use-signing-config=false \
+              --tlog-upload=false --new-bundle-format=false \
+              --type cyclonedx --predicate ci-reports/sbom.cdx.json  "$IMAGE"
+cosign verify             --key cosign.pub --insecure-ignore-tlog=true "$IMAGE"
+cosign verify-attestation --key cosign.pub --type cyclonedx \
+              --insecure-ignore-tlog=true --new-bundle-format=false  "$IMAGE"
+# $IMAGE = ghcr.io/yassinedhml/tp4-notes-api@sha256:b0429e39...   (un DIGEST)
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{On signe un digest, jamais un tag} : une signature sur \code{:1.0} n'aurait aucune valeur.
+  \item La signature est déposée \textbf{dans le registre} (\code{sha256-<digest>.sig}), l'attestation du SBOM dans
+        \code{sha256-<digest>.att}.
+  \item Le job \textbf{vérifie immédiatement} ce qu'il vient de signer avec la clé \emph{publique} du dépôt : si
+        elle ne correspond plus à la clé privée de la CI, le pipeline échoue ici.
+  \item Journal de transparence (Rekor) désactivé : vérification locale et déterministe (voir limites, §\ref{sec:limites}).
+  \item Format de signature \og legacy \fg{} : Cosign 3 produit par défaut un \emph{bundle} que Kyverno 1.19 ne
+        lit pas (§\ref{sec:diff}).
+\end{itemize}
+
+\figshot{t_t4_build.png}{0.92}{Job \emph{Build} : SBOM généré, image publiée sur GHCR et son digest.}{fig:build}
+\figshot{t_t4_sign.png}{0.92}{Job \emph{Signature} : \code{cosign sign}, \code{cosign attest}, puis vérifications avec la clé publique.}{fig:sign}
+
+% ---------------------------------------------------------------------------
+\section{Partie IV -- Gouvernance au Déploiement avec Kyverno (Étape 4)}
+% ---------------------------------------------------------------------------
+\subsection{Cluster et installation}
+Un cluster \textbf{kind} (Kubernetes 1.37) sert de laboratoire local et, dans la CI, de cible éphémère du job
+\code{deploy}. Kyverno est installé par \code{scripts/install-kyverno.sh} : version \code{v1.19.2} \textbf{et} empreinte
+SHA-256 du manifeste d'installation sont figées (Figure~\ref{fig:kyv}).
+
+\figshot{t_kyverno_etat.png}{0.92}{Cluster kind, contrôleurs Kyverno, deux ClusterPolicy prêtes et namespace applicatif.}{fig:kyv}
+
+\subsection{Politique n\textsuperscript{o}1 -- \texttt{verify-image-signatures} (Enforce)}
+\begin{lstlisting}[caption={\texttt{policies/verify-image-signatures.yaml} (extrait)}]
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: {name: verify-image-signatures}
+spec:
+  background: false
+  webhookConfiguration: {failurePolicy: Fail}
+  rules:
+    - name: require-cosign-signature
+      match:
+        any: [{resources: {kinds: [Pod], namespaces: [notes]}}]
+      verifyImages:
+        - imageReferences: ["*"]
+          failureAction: Enforce
+          required: true
+          mutateDigest: true
+          verifyDigest: true
+          imageRegistryCredentials: {secrets: [ghcr-pull]}
+          attestors:
+            - count: 1
+              entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1lo+...
+                      -----END PUBLIC KEY-----
+                    rekor: {ignoreTlog: true}
+                    ctlog: {ignoreSCT: true}
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}L@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Rôle} \\
+\midrule
+\code{imageReferences: ["*"]} & \textbf{toutes} les images sont vérifiées : avec un motif limité à notre registre, une image d'un autre registre échapperait à la politique \\
+\code{failureAction: Enforce} & violation = requête \textbf{refusée} \\
+\code{required: true} & une image \textbf{sans} signature est refusée (pas seulement une signature invalide) \\
+\code{verifyDigest}, \code{mutateDigest} & le tag est remplacé par le \textbf{digest vérifié} : ce qui s'exécute est exactement ce qui a été signé \\
+\code{failurePolicy: Fail} & si Kyverno est indisponible, l'API \textbf{refuse} au lieu de laisser passer \\
+\code{imageRegistryCredentials} & identifiants de lecture du registre privé (jeton éphémère du workflow) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Kyverno génère automatiquement les règles équivalentes pour les contrôleurs (\emph{autogen}) : un
+\textbf{Deployment} non conforme est refusé dès sa création, avant même que ses pods existent.
+
+\subsection{Politique n\textsuperscript{o}2 -- \texttt{require-pod-hardening} (Enforce)}
+Les règles de l'étape 2 deviennent des \textbf{obligations du cluster} : même si quelqu'un modifie un manifeste ou
+contourne la CI, un pod non conforme est rejeté. Sept règles, chacune avec un message explicite :
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Règle} & \textbf{Exigence} \\
+\midrule
+\code{disallow-latest-or-missing-tag} & un tag ou digest explicite, \textbf{jamais \code{:latest}} \\
+\code{disallow-privileged} & \code{privileged} doit être \code{false} (ou absent) \\
+\code{require-run-as-non-root} & \code{runAsNonRoot: true} \\
+\code{disallow-privilege-escalation} & \code{allowPrivilegeEscalation: false} \\
+\code{require-read-only-root-filesystem} & \code{readOnlyRootFilesystem: true} \\
+\code{require-drop-all-capabilities} & \code{capabilities.drop: ["ALL"]} \\
+\code{require-resource-limits} & limites CPU et mémoire \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Test \textbf{hors ligne} avec le Kyverno CLI (\code{scripts/policy-test.sh}) : le manifeste du dépôt de
+départ échoue les \textbf{7 règles sur 7} ; le manifeste durci les réussit \textbf{7 sur 7}
+(Figure~\ref{fig:poltest}).
+
+\figshot{t_policy_test.png}{0.92}{Test hors ligne de \code{require-pod-hardening} : dépôt de départ (7 échecs) puis manifeste durci (7 réussites).}{fig:poltest}
+
+\paragraph{Périmètre.} Les deux politiques ciblent le namespace applicatif \code{notes} (\og toute image déployée
+dans le namespace applicatif \fg{}). Appliquées à tout le cluster, elles bloqueraient \code{kube-system} (plugin réseau
+privilégié) et Kyverno lui-même. Le namespace porte aussi les étiquettes \emph{Pod Security Admission}
+\code{warn}/\code{audit: restricted} : Kubernetes signale, \textbf{Kyverno est l'unique point de décision} qui refuse.
+
+% ---------------------------------------------------------------------------
+\section{Le Pipeline CI/CD de Bout en Bout}
+% ---------------------------------------------------------------------------
+Fichier \code{.github/workflows/ci.yml} (annexe~\ref{app:ci}). Il se déclenche sur \code{main}, sur les branches
+\code{test/**} (scénarios), sur les pull requests, chaque lundi (nouvelles CVE sans nouveau commit) et à la demande.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\textbf{Job} & \textbf{Rôle} & \textbf{Bloque si\ldots} \\
+\midrule
+\code{secret-scan} & Gitleaks, historique complet & un secret est détecté \\
+\code{iac-scan} & Trivy config + Checkov & HIGH/CRITICAL (Trivy) ou tout échec (Checkov) \\
+\code{app-checks} & pytest (couverture $\geq$ 90~\%), Bandit, pip-audit & test en échec, HIGH Bandit, dépendance vulnérable \\
+\code{build} & build, \textbf{scan Trivy de l'image}, SBOM Syft, push GHCR (\code{main}) & HIGH/CRITICAL corrigible dans l'image \\
+\code{sign} & signature, attestation SBOM, vérification (env. \code{release}) & signature ou vérification impossible \\
+\code{deploy} & kind, Kyverno Enforce, \textbf{2 contrôles négatifs}, SOPS, déploiement & image non signée ou pod privilégié \emph{accepté}, pod inactif \\
+\code{defectdojo} & envoi des rapports (bonus) & non bloquant, ignoré sans \code{DEFECTDOJO\_URL} \\
+\code{security-gate} & agrège tous les résultats & tout job obligatoire n'est pas \code{success} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent \code{security-gate} est le \textbf{seul contrôle exigé par la protection de \code{main}}. Il traite un job
+\og ignoré \fg{} comme un échec sur \code{main} (un \code{sign} ou \code{deploy} sauté ne doit jamais donner un feu vert).
+Les \textbf{contrôles négatifs} du job \code{deploy} prouvent que la barrière fonctionne \emph{dans} le pipeline :
+(1) déployer \code{nginx:1.27}, non signé, doit être refusé ; (2) déployer notre image \textbf{signée} avec
+\code{privileged: true} doit être refusé. Si l'un des deux était accepté, le job échouerait. Un pipeline complet
+dure \textbf{environ 5 minutes} (Figure~\ref{fig:runs}).
+
+\figshot{t_runs.png}{0.92}{Exécutions du pipeline : les échecs sont ceux des scénarios T1 et T2 et de trois incidents corrigés (§\ref{sec:diff}) ; les runs de \code{main} récents sont verts.}{fig:runs}
+\figshot{t_gitlog.png}{0.92}{Historique du dépôt : commits de départ, puis une étape par commit, et branches de preuve.}{fig:gitlog}
+
+% ---------------------------------------------------------------------------
+\section{Partie V -- Bonus : Agrégation avec DefectDojo (Étape 5)}
+% ---------------------------------------------------------------------------
+Le script \code{scripts/defectdojo-upload.sh} envoie les rapports JSON à l'API REST
+\code{POST /api/v2/import-scan/} (Gitleaks, Trivy config et image, Checkov, Bandit, pip-audit, SBOM CycloneDX).
+L'import utilise \code{auto\_create\_context} (produit et engagement créés au premier envoi) et
+\code{deduplication\_on\_engagement}. Le jeton d'API est un secret (\code{DEFECTDOJO\_TOKEN}). Le job CI
+\code{defectdojo} appelle le même script mais reste \textbf{ignoré} tant que \code{DEFECTDOJO\_URL} n'est pas défini :
+un DefectDojo local n'est pas joignable depuis un exécuteur GitHub.
+
+\paragraph{Démonstration locale} (DefectDojo 3.5.400 en Docker). Premier envoi de l'audit du dépôt de départ :
+\textbf{42 alertes} (3 + 19 + 20). Le \textbf{même rapport renvoyé} laisse 42 alertes actives et marque
+\textbf{42 doublons}. Les rapports de la CI sur le dépôt corrigé s'y ajoutent : état final \textbf{43 alertes actives}
+(6 High, 26 Medium, 11 Low) et 42 doublons écartés (Figures~\ref{fig:ddi} et~\ref{fig:ddf}).
+
+\figshot{t_dd_import.png}{0.92}{Import du rapport de départ puis du même rapport : les alertes actives restent à 42, 42 sont marquées doublons.}{fig:ddi}
+\figshot{t_dd_etat.png}{0.80}{État final de l'instance DefectDojo.}{fig:ddf}
+
+\noindent \textbf{Piège rencontré} : par défaut, DefectDojo n'applique \emph{aucune} déduplication (\og Deduplicate
+findings \fg{} est désactivé dans les paramètres système). Au premier essai, le ré-import avait produit des alertes en
+double ; il faut activer \code{enable\_deduplication} avant d'importer.
+
+% ---------------------------------------------------------------------------
+\section{Scénarios de Validation T1 à T4 (et T5)}
+\label{sec:validation}
+% ---------------------------------------------------------------------------
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lLLL@{}}
+\toprule
+\textbf{Test} & \textbf{Action simulée} & \textbf{Résultat attendu} & \textbf{Observé} \\
+\midrule
+\textbf{T1} & commit avec une fausse clé AWS/API & rejet du commit ou échec de la CI & \ok{} : commit \textbf{rejeté} ; hook contourné $\Rightarrow$ \textbf{CI en échec} dès le 1\textsuperscript{er} job \\
+\textbf{T2} & \code{privileged: true} dans le manifeste & échec avant toute construction d'image & \ok{} : \code{iac-scan} échoue, \code{build} \textbf{non exécuté} \\
+\textbf{T3} & image construite en local, poussée, \code{kubectl apply} & blocage par l'API Kubernetes & \ok{} : \textbf{refus} (aucune signature ; puis signature d'une autre clé) \\
+\textbf{T4} & pipeline complet sur code sain & déploiement autorisé, SBOM généré, pod actif & \ok{} : pipeline vert, pod \code{1/1 Running}, SBOM de 2\,765 composants \\
+\textbf{T5} (en plus) & une branche tente de lire la clé de signature & accès refusé & \ok{} : job refusé avant d'exécuter la moindre étape \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{T1 -- Fausse clé d'accès cloud}
+\label{sec:t1}
+Un fichier \code{app/cloud\_config.py} contient un faux couple AWS (\code{AKIA...} et secret de 40 caractères,
+générés aléatoirement, jamais valides).
+
+\textbf{a) Le hook pre-commit refuse le commit} : Gitleaks détecte les deux valeurs (règles \code{aws-access-token} et
+\code{generic-api-key}) et \textbf{aucun commit n'est créé} (Figure~\ref{fig:t1h}).
+
+\figshot{t_t1_hook.png}{0.92}{T1 : le hook pre-commit refuse le commit contenant la fausse clé AWS.}{fig:t1h}
+
+\textbf{b) Le hook est contourné} (\code{git commit -{}-no-verify}, comme le ferait un poste sans hook) puis la branche
+\code{test/t1-secret-leak} est poussée : \textbf{la CI prend le relais}. \code{secret-scan} échoue
+(\code{leaks found: 2}), les cinq autres jobs sont \textbf{ignorés} et \code{Security gate} échoue
+(Figure~\ref{fig:t1c}). C'est l'intérêt de la double barrière : le hook aide le développeur, la CI \textbf{ne peut pas
+être contournée}.
+
+\figshot{t_t1_ci.png}{0.92}{T1 : en CI, \code{secret-scan} échoue et tous les jobs suivants sont ignorés.}{fig:t1c}
+
+\subsection{T2 -- Manifeste avec \texttt{privileged: true}}
+Une modification d'une ligne (\code{privileged: false} $\rightarrow$ \code{true}) sur la branche
+\code{test/t2-privileged}. En local, Trivy \code{KSV-0017} (HIGH) et Checkov \code{CKV\_K8S\_16} échouent
+(Figure~\ref{fig:t2l}). En CI, \code{Scan IaC} \textbf{échoue} et \code{Build, scan d'image, SBOM et publication} est
+\textbf{ignoré} : \textbf{aucune image n'a été construite}. Les tests applicatifs sont passés : l'échec vient bien de
+l'infrastructure, pas du code (Figure~\ref{fig:t2c}).
+
+\figshot{t_t2_local.png}{0.92}{T2 : analyse IaC locale du manifeste modifié (diff, puis échec de Trivy et Checkov).}{fig:t2l}
+\figshot{t_t2_ci.png}{0.92}{T2 : en CI, le scan IaC échoue et le job de construction n'est pas exécuté.}{fig:t2c}
+
+\subsection{T3 -- Image construite localement, poussée, \texttt{kubectl apply}}
+Le \og développeur \fg{} construit l'image sur son poste, la pousse dans un registre local joint au réseau de kind
+puis applique le manifeste (\code{scripts/lab-t3.sh}). \textbf{T3a} : image non signée $\Rightarrow$
+\code{no signatures found}. \textbf{T3b} : l'attaquant signe avec \emph{sa propre} clé $\Rightarrow$
+\code{no matching signatures: invalid signature}. Dans les deux cas \code{kubectl} retourne le code \code{1} et
+\textbf{aucune ressource n'est créée} (Figure~\ref{fig:t3}).
+
+\figshot{t_t3.png}{0.92}{T3 : Kyverno refuse l'image locale non signée, puis l'image signée avec une autre clé.}{fig:t3}
+
+\noindent Le second cas est le plus instructif : \textbf{une signature ne suffit pas, il faut la signature de
+\emph{notre} clé}. Un attaquant qui contrôle le registre peut déposer une image et une signature, mais pas une
+signature valide pour \code{cosign.pub}.
+
+\subsection{T4 -- Pipeline complet sur du code sain}
+Le run~\href{https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47085652932}{47085652932}
+(\code{main}) réussit entièrement (Figure~\ref{fig:t4j}).
+
+\figshot{t_t4_jobs.png}{0.92}{T4 : tous les jobs du pipeline réussissent, \code{Security gate} est vert.}{fig:t4j}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}L@{}}
+\toprule
+\textbf{Attendu par l'énoncé} & \textbf{Preuve} \\
+\midrule
+SBOM généré & \og SBOM CycloneDX 1.7 : 2765 composants \fg{} (Figures~\ref{fig:sbom}, \ref{fig:build}) \\
+image signée & \code{cosign sign}, puis \code{cosign verify} réussi (Figure~\ref{fig:sign}) \\
+déploiement autorisé & \code{deployment "notes-api" successfully rolled out} (Figure~\ref{fig:t4d}) \\
+pod actif & \code{notes-api-666c796c98-6qhrh 1/1 Running} (Figure~\ref{fig:t4d}) \\
+image exécutée = image signée & digest du pod \code{sha256:b0429e39...} = digest signé par le job \code{sign} \\
+application opérationnelle & \code{/healthz} répond \code{ok} ; \code{/api/admin/stats} sans clé $\Rightarrow$ HTTP 401 \\
+barrière active & deux contrôles négatifs refusés (Figure~\ref{fig:t4n}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\figshot{t_t4_deploy_neg.png}{0.92}{T4 : contrôle négatif 1 (image \code{nginx} non signée) et 2 (image signée mais pod privilégié) : refusés par Kyverno dans le pipeline.}{fig:t4n}
+\figshot{t_t4_deploy_ok.png}{0.92}{T4 : déploiement de l'image signée, pod \code{Running}, digest exécuté, politiques actives, test de l'API.}{fig:t4d}
+
+\noindent Le dernier pipeline complet sur \code{main} (run~\href{https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47090066668}{47090066668}, dernier commit) est également entièrement vert.
+
+\subsection{T5 -- Une branche ne peut pas signer}
+Pour étayer la thèse \og la clé de signature n'est utilisable que par la CI de \code{main} \fg{}, un workflow
+minimal sur la branche \code{test/t5-sign-from-branch} déclare \code{environment: release} et tente de lire
+\code{COSIGN\_PRIVATE\_KEY}. Le job est \textbf{refusé avant d'exécuter la moindre étape} : le secret n'est jamais
+exposé au code de la branche (Figure~\ref{fig:t5}).
+
+\figshot{t_t5.png}{0.92}{T5 : \og Branch is not allowed to deploy to release \fg{} : le job n'exécute aucune étape.}{fig:t5}
+
+% ---------------------------------------------------------------------------
+\section{Synthèse Technique}
+% ---------------------------------------------------------------------------
+\subsection{Vulnérabilités corrigées dans les manifestes IaC}
+Douze défauts du dépôt de départ sont éliminés (tableau de la partie II) : \textbf{conteneur privilégié, exécution en
+root, escalade de privilèges, système de fichiers inscriptible, capabilities Linux, absence de seccomp, absence de
+limites, tag mutable \code{:latest}, absence de cloisonnement réseau, secret en clair, jeton d'API Kubernetes monté,
+absence de sondes}. Résultat mesuré : Trivy \textbf{19 $\rightarrow$ 0} non-conformités, Checkov \textbf{20 échecs
+$\rightarrow$ 0}. Chaque correction est vérifiée \textbf{trois fois} : à la CI (Trivy, Checkov), à l'admission
+(Kyverno \code{require-pod-hardening}) et à l'exécution (le pod tourne réellement sous ces contraintes).
+
+\subsection{Comment la chaîne cryptographique empêche de contourner la CI}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 9mm,
+  box/.style={rectangle, rounded corners=3pt, draw=black!70, fill=blue!6, minimum height=9mm, align=center, font=\footnotesize},
+  okb/.style={box, fill=green!12},
+  nob/.style={box, fill=red!10},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, black!70},
+  lab/.style={font=\scriptsize\itshape, black!70}
+]
+\node[box] (code) {Code};
+\node[box, right=of code] (ci) {CI de \code{main}\\ contrôles};
+\node[box, right=of ci] (img) {\code{image@digest}};
+\node[box, right=of img] (reg) {Registre\\ image + signature};
+\draw[arr] (code) -- (ci);
+\draw[arr] (ci) -- (img);
+\draw[arr] (img) -- (reg);
+\node[lab] at ($(img)!0.5!(reg)+(0,0.85)$) {signature (clé privée CI)};
+\node[box, below=14mm of code] (kc) {\code{kubectl apply}};
+\node[box, right=of kc, minimum width=3.2cm] (kyv) {Kyverno\\ signature valide pour\\ \code{cosign.pub} ?};
+\node[okb, right=14mm of kyv] (yes) {admis};
+\node[nob, below=5mm of yes] (no) {REFUSÉ};
+\draw[arr] (kc) -- (kyv);
+\draw[arr] (kyv) -- (yes) node[midway, above, lab] {oui};
+\draw[arr] (kyv.south) |- (no.west) node[near end, below, lab] {non};
+\draw[arr, dashed] (reg.south) |- ($(kyv.north)+(0,5mm)$) -- (kyv.north);
+\end{tikzpicture}
+\caption{Le cluster ne fait pas confiance à \emph{qui} déploie, mais à une \textbf{preuve vérifiable}.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}LLl@{}}
+\toprule
+\textbf{Tentative de contournement} & \textbf{Pourquoi elle échoue} & \textbf{Preuve} \\
+\midrule
+Construire une image sur son poste et la déployer & pas de signature $\Rightarrow$ refus & T3a \\
+Signer l'image avec une autre clé & la signature ne correspond pas à \code{cosign.pub} $\Rightarrow$ refus & T3b \\
+Lire la clé privée depuis une branche ou un workflow modifié & secrets liés à l'environnement \code{release}, restreint à \code{main} : job refusé & T5 \\
+Déplacer un tag vers une autre image & on signe et on déploie un \textbf{digest} ; \code{mutateDigest} fige l'image vérifiée & §IV \\
+Déployer un pod \og pratique \fg{} (root, privilégié) même avec une image signée & \code{require-pod-hardening} refuse & T4 (contrôle 2) \\
+Faire passer une configuration non conforme dans le dépôt & \code{iac-scan} bloque avant la construction & T2 \\
+Faire fuiter un secret dans Git & hook, puis CI avec historique & T1 \\
+Désactiver Kyverno pour \og faire passer \fg{} un déploiement & \code{failurePolicy: Fail} : webhook injoignable $\Rightarrow$ requête refusée & §IV \\
+\bottomrule
+\end{tabularx}
+\caption{Tentatives de contournement et barrière qui les arrête}
+\end{table}
+
+\paragraph{Pourquoi la signature porte sur le digest.} Le digest est l'empreinte du contenu : si un octet de
+l'image change, le digest change et la signature n'est plus valide. La signature relie donc, de façon
+infalsifiable, \emph{cette} image à \emph{ce} pipeline. \code{mutateDigest} garantit que l'image téléchargée par le
+kubelet est celle que Kyverno vient de vérifier.
+
+\paragraph{Séparation des pouvoirs.} La clé \emph{publique} permet de vérifier, la clé \emph{privée} de signer. Un
+développeur peut modifier le code, le manifeste ou même la politique dans une pull request relue, mais
+\textbf{personne ne peut produire une signature valide en dehors du job \code{sign} de \code{main}}.
+
+\paragraph{Limite honnête.} Cette garantie protège contre le \emph{contournement} de la CI, pas contre sa
+\emph{compromission} : un attaquant maître de la branche \code{main}, ou qui volerait la clé et son mot de passe,
+pourrait faire signer une image malveillante ; un administrateur du cluster peut supprimer une politique. D'où la
+protection de branche, la relecture, les journaux d'audit et la rotation des clés.
+
+% ---------------------------------------------------------------------------
+\section{Difficultés Rencontrées et Décisions}
+\label{sec:diff}
+% ---------------------------------------------------------------------------
+\begin{enumerate}
+  \item \textbf{Kyverno 1.20 n'exécute plus les \code{ClusterPolicy}.} L'énoncé demande des \code{ClusterPolicy} ; la
+        dernière version a supprimé l'exécution de l'API historique (\emph{``Kyverno v1.20 removed execution of
+        legacy kyverno.io policy types''}). Décision : \textbf{épingler Kyverno 1.19.2} et respecter l'énoncé. En
+        production, la migration vers \code{ImageValidatingPolicy} et \code{ValidatingPolicy} (API
+        \code{policies.kyverno.io}) serait à planifier.
+  \item \textbf{Cosign 3 et Kyverno 1.19 : formats de signature.} La première signature n'était pas reconnue
+        (\code{no signatures found}) : Cosign 3 écrit par défaut un \emph{bundle} que Kyverno 1.19 ne lit pas.
+        Solution : \code{-{}-new-bundle-format=false} (signature, attestation et vérification d'attestation) et, côté
+        Cosign 3, \code{-{}-use-signing-config=false} pour garder \code{-{}-tlog-upload=false}.
+  \item \textbf{Registre local du laboratoire T3.} Pour que Kyverno vérifie une image d'un registre local en HTTP
+        \emph{sans affaiblir la politique}, l'image est référencée par l'\textbf{adresse IP privée} du registre : la
+        bibliothèque d'accès aux registres traite les adresses RFC~1918 en HTTP. La politique testée est exactement
+        celle du dépôt.
+  \item \textbf{GHCR : premier \code{docker push} refusé} (\code{denied}) malgré une connexion réussie. Un test
+        minimal sur une branche jetable a montré que compte, jeton et nom de paquet fonctionnent ; après ce test, la
+        ré-exécution a réussi. Cause exacte non établie. Le test a laissé des paquets vides résiduels dans GHCR, à
+        supprimer depuis l'interface GitHub.
+  \item \textbf{Dépôt privé.} La création en dépôt public n'a pas été autorisée par l'environnement d'exécution ;
+        le dépôt est privé. Conséquence traitée : Kyverno et le kubelet reçoivent des identifiants de lecture
+        éphémères (\code{imagePullSecrets}, \code{imageRegistryCredentials}). À faire pour le rendu : inviter
+        l'enseignante comme collaboratrice ou passer le dépôt en public.
+  \item \textbf{Dependabot : effet de bord annulé.} Une configuration Dependabot ajoutée a ouvert 4 pull requests et
+        lancé des exécutions inutiles ; tout a été annulé, les PR fermées et la configuration retirée.
+  \item \textbf{Course au démarrage de Kyverno.} Un run a échoué sur \code{connection refused} du webhook de
+        validation des politiques alors que les pods étaient déjà \code{Available}. Solution :
+        \code{scripts/apply-policies.sh}, qui réessaie 12 fois avant d'échouer franchement. Un pipeline de sécurité
+        qui échoue au hasard finit contourné : la fiabilité fait partie de la sécurité.
+  \item \textbf{Détails.} Un nom d'étape YAML contenant \og \code{: } \fg{} doit être entre guillemets (détecté par
+        \code{actionlint}) ; le chemin de l'exception Trivy est relatif au dossier scanné (\code{deployment.yaml}) ;
+        sans activation explicite, DefectDojo ne déduplique pas.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Limites et Pistes d'Amélioration}
+\label{sec:limites}
+% ---------------------------------------------------------------------------
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}LL@{}}
+\toprule
+\textbf{Limite} & \textbf{Piste} \\
+\midrule
+Pas de journal de transparence (Rekor désactivé) : on ne prouve pas publiquement \emph{quand} une signature a été produite & signature \textbf{sans clé} (Sigstore \emph{keyless}, identité OIDC de GitHub Actions) ; Kyverno vérifierait l'identité du workflow plutôt qu'une clé à protéger \\
+La clé privée Cosign existe et peut être volée & rotation, KMS/HSM (\code{cosign sign -{}-key awskms://...}) ou \emph{keyless} \\
+Un administrateur du cluster peut supprimer une politique & RBAC strict, politiques déployées par GitOps avec réconciliation, alerte sur toute modification \\
+La CI peut être compromise (workflow modifié sur \code{main}) & pull requests relues, \code{CODEOWNERS} sur \code{.github/}, approbation sur l'environnement \\
+Cluster de démonstration éphémère & cible réelle : même chaîne, déploiement GitOps \\
+Application effective de la \emph{NetworkPolicy} non testée (dépend du CNI) & test de connectivité en CI (nécessite un pod d'essai signé) \\
+\code{ClusterPolicy} dépréciée & migration vers \code{ImageValidatingPolicy} / \code{ValidatingPolicy} \\
+DefectDojo local : le job CI d'import ne joint pas \code{localhost} & instance hébergée ou tunnel, puis \code{DEFECTDOJO\_URL} et \code{DEFECTDOJO\_TOKEN} \\
+\code{apt-get upgrade} dans le \code{Dockerfile} : build non reproductible & compromis assumé (correctifs de sécurité) ; mise à jour de la base par pull request \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+% ---------------------------------------------------------------------------
+Les deux failles de l'audit sont refermées. Le déploiement manuel d'une image non vérifiée est devenu
+\textbf{impossible} : Kyverno, en mode Enforce, ne laisse entrer dans le namespace applicatif que les images signées
+par la clé du pipeline, référencées par digest, et les pods conformes au durcissement. Les configurations
+permissives sont corrigées et surveillées \textbf{trois fois} (CI, admission, exécution), et les secrets ont quitté
+le dépôt : détectés avant le commit, bloqués en CI, chiffrés avec SOPS/Age. Les quatre scénarios de résilience (T1 à
+T4) se comportent comme attendu, et un cinquième (T5) montre que la clé de signature n'est accessible qu'à la CI de
+\code{main}.
+
+Le travail met aussi en évidence qu'une chaîne de confiance est \textbf{aussi solide que son maillon le plus
+faible} : versions d'outils compatibles entre elles, stockage des clés, fiabilité du pipeline et surveillance des
+politiques comptent autant que les contrôles eux-mêmes. Les pistes du \S\ref{sec:limites} (signature sans clé,
+journal de transparence, GitOps) décrivent la suite logique.
+
+% ---------------------------------------------------------------------------
+\appendix
+\section{Pipeline complet (\texttt{.github/workflows/ci.yml})}
+\label{app:ci}
+% ---------------------------------------------------------------------------
+{\footnotesize
+\lstinputlisting[basicstyle=\ttfamily\tiny,breaklines=true]{../../.github/workflows/ci.yml}}
+
+\section{Arborescence du dépôt et index des preuves}
+\begin{lstlisting}
+.github/workflows/ci.yml          pipeline complet
+app/  tests/  Dockerfile          application Notes API
+k8s/                              manifestes durcis + NetworkPolicy
+policies/                         2 ClusterPolicy Kyverno (Enforce)
+secrets/notes-api-secret.enc.yaml secret chiffre SOPS/Age
+.sops.yaml .gitleaks.toml .gitleaksignore .trivyignore.yaml .pre-commit-config.yaml
+cosign.pub                        cle publique de signature
+scripts/                          iac-scan, gitleaks-staged, install-kyverno, apply-policies,
+                                  render-manifests, lab-t3, policy-test, defectdojo-upload
+evidence/                         preuves d'execution (journaux, sorties de terminal)
+docs/compte-rendu/                ce document (main.tex, figures, outil de captures)
+RAPPORT.md                        rapport detaille (format Markdown)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Dossier \code{evidence/}} & \textbf{Contenu} \\
+\midrule
+\code{00-depart} & audit du dépôt de départ (Gitleaks, Trivy, Checkov) \\
+\code{step1-secrets} & chiffrement SOPS, déchiffrement avec et sans clé \\
+\code{T1-secrets}, \code{T2-iac} & rejet du commit, contournement, échecs de la CI ; scan IaC \\
+\code{T3-admission} & refus Kyverno (image non signée, mauvaise clé), test hors ligne \\
+\code{T4-pipeline} & journaux build, signature, déploiement ; SBOM ; état final \\
+\code{T5-branche-sans-acces-a-la-cle} & job refusé par l'environnement protégé \\
+\code{step5-defectdojo}, \code{gouvernance} & imports DefectDojo ; protection de branche et environnement \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Nature des captures.} Les figures \og terminal \fg{} sont le rendu graphique de sorties réelles (journaux
+de pipeline et sorties de commandes conservés dans \code{evidence/} et \code{docs/compte-rendu/captures-src/}) ;
+\code{docs/compte-rendu/tools/make\_captures.py} se limite à sélectionner des lignes et à les colorer. La capture de
+l'interface web est un rendu réel de l'application dans un navigateur.
+
+\end{document}
