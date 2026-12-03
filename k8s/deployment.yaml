@@ -39,7 +39,7 @@ spec:
             - name: http
               containerPort: 5000
           securityContext:
-            privileged: false
+            privileged: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             runAsNonRoot: true
