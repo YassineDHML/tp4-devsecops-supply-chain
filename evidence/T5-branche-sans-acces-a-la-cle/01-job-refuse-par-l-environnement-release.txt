@@ -1,0 +1,22 @@
+Run GitHub Actions 47087337994 : https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47087337994
+$ gh run view 47087337994
+
+X test/t5-sign-from-branch .github/workflows/t5-branch-cannot-sign.yml · 47087337994
+Triggered via push about 1 minute ago
+
+JOBS
+X try-sign in 3s (ID 144186827090)
+
+ANNOTATIONS
+X Branch "test/t5-sign-from-branch" is not allowed to deploy to release due to environment protection rules.
+try-sign: .github#1
+
+X The deployment was rejected or didn't satisfy other protection rules.
+try-sign: .github#1
+
+
+To see what failed, try: gh run view 47087337994 --log-failed
+View this run on GitHub: https://github.com/YassineDHML/tp4-devsecops-supply-chain/actions/runs/47087337994
+
+$ gh api .../actions/runs/47087337994/jobs   # etapes executees par le job
+{"conclusion":"failure","name":"try-sign","nombre_etapes_executees":0}

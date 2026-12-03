@@ -1,0 +1,27 @@
+Instance DefectDojo locale (http://localhost:8080), version 3.5.400
+produit : Notes API ; engagements : 2 ; tests importes : 13
+alertes au total : 85
+alertes actives (hors doublons) : 43
+alertes marquees DOUBLON (reimport du meme rapport) : 42
+
+Par severite (actives, hors doublons) :
+  Critical : 0
+  High : 6
+  Medium : 26
+  Low : 11
+  Info : 0
+
+Tests importes (un par rapport et par envoi) :
+  test #15  IaC (Checkov)  (Checkov Scan)
+  test #18  SCA (pip-audit)  (pip-audit Scan)
+  test #10  Secrets (Gitleaks)  (Gitleaks Scan)
+  test #11  IaC (Trivy config)  (Trivy Scan)
+  test #19  SBOM (Syft, CycloneDX)  (CycloneDX Scan)
+  test #16  Image (Trivy)  (Trivy Scan)
+  test #17  SAST (Bandit)  (Bandit Scan)
+  test #7  Secrets (Gitleaks)  (Gitleaks Scan)
+  test #8  IaC (Trivy config)  (Trivy Scan)
+  test #12  IaC (Checkov)  (Checkov Scan)
+  test #14  IaC (Trivy config)  (Trivy Scan)
+  test #9  IaC (Checkov)  (Checkov Scan)
+  test #13  Secrets (Gitleaks)  (Gitleaks Scan)
