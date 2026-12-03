@@ -283,8 +283,12 @@ jobs:
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          kubectl -n notes create secret docker-registry ghcr-pull \
-            --docker-server=ghcr.io --docker-username="$GITHUB_ACTOR" --docker-password="$REGISTRY_TOKEN"
+          # namespace "kyverno" : lecture de l'image et de sa signature par Kyverno (policies/) ;
+          # namespace "notes"   : telechargement de l'image par le kubelet
+          for ns in kyverno notes; do
+            kubectl -n "$ns" create secret docker-registry ghcr-pull \
+              --docker-server=ghcr.io --docker-username="$GITHUB_ACTOR" --docker-password="$REGISTRY_TOKEN"
+          done
       - name: "Controle negatif : une image NON signee doit etre refusee par l'API Kubernetes"
         run: |
           sed -E 's#^( *image: ).*#\1docker.io/library/nginx:1.27#' k8s/deployment.yaml > /tmp/unsigned.yaml
@@ -298,6 +302,18 @@ jobs:
           echo "OK : deploiement refuse (signature Cosign absente)."
       - name: Rendre les manifestes avec le digest de l'image signee
         run: bash scripts/render-manifests.sh "$IMAGE" rendered
+      - name: "Controle negatif 2 : image SIGNEE mais Pod non conforme (privileged: true) doit etre refuse"
+        run: |
+          sed -E 's/privileged: false/privileged: true/; s/allowPrivilegeEscalation: false/allowPrivilegeEscalation: true/' \
+            rendered/deployment.yaml > /tmp/privileged.yaml
+          if kubectl apply -f /tmp/privileged.yaml > /tmp/privileged.out 2>&1; then
+            cat /tmp/privileged.out
+            echo "ECHEC : un Pod privilegie a ete accepte !" >&2
+            exit 1
+          fi
+          cat /tmp/privileged.out
+          grep -q "require-pod-hardening" /tmp/privileged.out
+          echo "OK : deploiement refuse (regle de durcissement : mode privilegie interdit)."
       - name: "Secret applicatif : dechiffrement SOPS (cle Age protegee) puis creation du Secret"
         env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
@@ -333,6 +349,34 @@ jobs:
           name: rapport-deploiement
           path: ci-reports/
           if-no-files-found: ignore
+
+  # ------------------------------------------------------------------ etape 5 (bonus)
+  # Centralisation des alertes dans DefectDojo. Ignore tant que la variable DEFECTDOJO_URL
+  # et le secret DEFECTDOJO_TOKEN ne sont pas definis (instance accessible depuis Internet
+  # requise : un DefectDojo local n'est pas joignable depuis un runner GitHub).
+  # Non bloquant : l'import ne participe pas au Security gate.
+  defectdojo:
+    name: Import DefectDojo (bonus)
+    needs: [secret-scan, iac-scan, app-checks, build]
+    if: always() && vars.DEFECTDOJO_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: rapport-*
+          merge-multiple: true
+          path: ci-reports
+      - name: Envoyer les rapports JSON (API REST /api/v2/import-scan/)
+        env:
+          DEFECTDOJO_URL: ${{ vars.DEFECTDOJO_URL }}
+          DEFECTDOJO_TOKEN: ${{ secrets.DEFECTDOJO_TOKEN }}
+          DD_ENGAGEMENT: CI ${{ github.run_id }} (${{ github.ref_name }})
+        run: bash scripts/defectdojo-upload.sh
 
   # ------------------------------------------------------------------ feu vert
   security-gate:

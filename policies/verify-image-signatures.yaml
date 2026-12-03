@@ -42,6 +42,11 @@ spec:
           required: true
           mutateDigest: true
           verifyDigest: true
+          # Registre prive (GHCR) : Kyverno lit l'image et sa signature avec ce secret
+          # (type kubernetes.io/dockerconfigjson, a creer dans le namespace "kyverno").
+          imageRegistryCredentials:
+            secrets:
+              - ghcr-pull
           attestors:
             - count: 1
               entries:

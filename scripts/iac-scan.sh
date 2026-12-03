@@ -39,10 +39,6 @@ echo " Checkov : echec si un controle echoue  (cible : ${TARGET})"
 echo "=============================================================="
 run "$CHECKOV_IMAGE" -d "$TARGET" --framework kubernetes --compact --quiet \
   --output cli --output json --output-file-path "console,${OUT}/checkov.json" || status=1
-# Checkov ecrit un repertoire quand on lui donne un chemin : on normalise
-if [ -d "${OUT}/checkov.json" ]; then
-  mv "${OUT}/checkov.json/results_json.json" "${OUT}/checkov-results.json" 2>/dev/null && rmdir "${OUT}/checkov.json"
-fi
 
 echo
 if [ "$status" -ne 0 ]; then
