@@ -21,7 +21,8 @@ name: CI/CD Supply Chain securisee
 
 on:
   push:
-    branches: ["**"]
+    # main (pipeline complet, publication) et branches de test des scenarios T1/T2
+    branches: [main, "test/**"]
   pull_request:
     branches: [main]
   schedule:
