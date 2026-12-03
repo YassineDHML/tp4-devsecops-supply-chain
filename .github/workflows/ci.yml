@@ -191,7 +191,10 @@ jobs:
           ref="${REGISTRY}/${IMAGE_NAME}:sha-${GITHUB_SHA::12}"
           docker tag tp4-notes-api:ci "$ref"
           docker push "$ref"
-          image="$(docker inspect --format '{{index .RepoDigests 0}}' "$ref")"
+          # Digest relu aupres du REGISTRE (source de verite), pas dans le cache local
+          digest="$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')"
+          test -n "$digest"
+          image="${REGISTRY}/${IMAGE_NAME}@${digest}"
           echo "Image publiee : $image"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
@@ -243,7 +246,7 @@ jobs:
       - name: Verifier immediatement signature et attestation avec la cle PUBLIQUE du depot
         run: |
           cosign verify --key cosign.pub --insecure-ignore-tlog=true "$IMAGE"
-          cosign verify-attestation --key cosign.pub --type cyclonedx --insecure-ignore-tlog=true "$IMAGE" >/dev/null
+          cosign verify-attestation --key cosign.pub --type cyclonedx --insecure-ignore-tlog=true --new-bundle-format=false "$IMAGE" >/dev/null
           echo "Signature et attestation SBOM verifiees pour $IMAGE"
 
   # ------------------------------------------------------------------ etape 4
