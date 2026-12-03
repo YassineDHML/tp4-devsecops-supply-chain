@@ -1,0 +1,351 @@
+# Pipeline DevSecOps du TP4 : chaine de livraison "Zero-Trust".
+#
+#   secret-scan --+--> iac-scan --------+
+#   (Gitleaks)    |    (Trivy+Checkov)  +--> build ------> sign ------> deploy
+#                 +--> app-checks ------+    (image,       (Cosign :    (kind + Kyverno
+#                      (tests,SAST,SCA)       Trivy,         signature    Enforce :
+#                                             SBOM Syft,     + SBOM)      signature et
+#                                             push)                       durcissement)
+#                                                         \
+#   security-gate  <-- agrege tous les resultats (seul controle exige par la branche main)
+#
+# Principes :
+#  * un secret detecte, un manifeste non conforme ou une vulnerabilite haute/critique
+#    BLOQUE le pipeline avant toute etape suivante ("echouer ferme") ;
+#  * l'image n'est publiee qu'apres tous les controles, et seulement depuis main ;
+#  * la cle privee Cosign et la cle Age ne sont accessibles qu'aux jobs de l'environnement
+#    protege "release" (restreint a la branche main) : ni une branche ni une pull request
+#    ne peuvent signer une image ;
+#  * le cluster n'accepte que ce que cette chaine a signe (Kyverno, mode Enforce).
+name: CI/CD Supply Chain securisee
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Chaque lundi : nouvelles CVE et correctifs OS, meme sans nouveau commit
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+# Moindre privilege : par defaut le jeton ne peut que lire le depot.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: yassinedhml/tp4-notes-api
+  PYTHON_VERSION: "3.13"
+  # Outils : versions figees ET digests (une image d'outil modifiee en amont serait refusee)
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  SYFT_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+  SOPS_IMAGE: ghcr.io/getsops/sops:v3.13.3-alpine@sha256:ae501277bf742f1662e0f881f43dd8fd6798b489a8058e921dbf6cda597140ea
+  COSIGN_VERSION: v3.1.6
+  # Seuil de blocage de l'analyse d'image : HIGH et CRITICAL (correctif disponible)
+  IMAGE_FAIL_SEVERITY: HIGH,CRITICAL
+
+jobs:
+  # ------------------------------------------------------------------ etape 1
+  secret-scan:
+    name: Secret scan (Gitleaks, historique complet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tout l'historique : un secret supprime d'un commit recent reste dans le passe
+          persist-credentials: false
+      - name: "Gitleaks : echec si un secret est detecte (tous les commits de la branche)"
+        run: |
+          mkdir -p ci-reports
+          # --log-opts=HEAD : tous les commits atteignables depuis le commit teste
+          # (pas les autres branches, qui peuvent contenir des branches de test).
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            "$GITLEAKS_IMAGE" detect --source /repo --config /repo/.gitleaks.toml \
+            --log-opts="HEAD" --redact --no-banner -v --exit-code 1 \
+            --report-format json --report-path /repo/ci-reports/gitleaks.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-secret-scan
+          path: ci-reports/
+          if-no-files-found: ignore
+
+  # ------------------------------------------------------------------ etape 2
+  iac-scan:
+    name: Scan IaC (Trivy config + Checkov)
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Trivy config (HIGH/CRITICAL bloquant) et Checkov (tout echec bloquant)"
+        run: bash scripts/iac-scan.sh k8s ci-reports
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-iac
+          path: ci-reports/
+          if-no-files-found: ignore
+
+  # Controles applicatifs acquis aux TP precedents : tests, SAST, SCA
+  app-checks:
+    name: Tests, SAST (Bandit) et SCA (pip-audit)
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Installer les dependances
+        run: python -m pip install -r requirements-dev.txt
+      - name: Tests unitaires et couverture (seuil 90 %)
+        run: |
+          mkdir -p ci-reports
+          pytest --junitxml=ci-reports/junit.xml --cov=app --cov-report=term-missing \
+                 --cov-report=xml:ci-reports/coverage.xml --cov-fail-under=90
+      - name: "SAST Bandit : echec si severite HIGH"
+        run: |
+          bandit -r app -f json -o ci-reports/bandit.json --exit-zero
+          bandit -r app --severity-level high
+      - name: "SCA pip-audit : echec si une dependance a une vulnerabilite connue"
+        run: |
+          pip-audit -r requirements.txt --no-deps --disable-pip -f json -o ci-reports/pip-audit.json || true
+          pip-audit -r requirements.txt --no-deps --disable-pip --desc off
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-app-checks
+          path: ci-reports/
+          if-no-files-found: ignore
+
+  # ------------------------------------------------------------------ etape 3
+  build:
+    name: Build, scan d'image, SBOM et publication
+    needs: [iac-scan, app-checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Construire l'image (une seule fois : c'est elle qui sera scannee, signee, deployee)"
+        run: docker build -t tp4-notes-api:ci .
+      - name: "Scan de l'image (Trivy) : echec si HIGH/CRITICAL avec correctif disponible"
+        run: |
+          mkdir -p ci-reports
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/ci-reports:/out" \
+            "$TRIVY_IMAGE" image --ignore-unfixed --severity LOW,MEDIUM,HIGH,CRITICAL \
+            --format json --output /out/trivy-image.json --quiet tp4-notes-api:ci || true
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            "$TRIVY_IMAGE" image --ignore-unfixed --severity "$IMAGE_FAIL_SEVERITY" \
+            --exit-code 1 --quiet tp4-notes-api:ci
+      - name: SBOM CycloneDX de l'image (Syft)
+        run: |
+          mkdir -p ci-reports
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/ci-reports:/out" \
+            "$SYFT_IMAGE" docker:tp4-notes-api:ci -o cyclonedx-json=/out/sbom.cdx.json -q
+          python3 - <<'PY'
+          import json
+          bom = json.load(open("ci-reports/sbom.cdx.json"))
+          print(f"SBOM {bom['bomFormat']} {bom['specVersion']} : {len(bom['components'])} composants")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-image-et-sbom
+          path: ci-reports/
+          if-no-files-found: ignore
+      - name: Connexion a GHCR (publication depuis main uniquement)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publier l'image sur GHCR et relever son digest
+        id: push
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          ref="${REGISTRY}/${IMAGE_NAME}:sha-${GITHUB_SHA::12}"
+          docker tag tp4-notes-api:ci "$ref"
+          docker push "$ref"
+          image="$(docker inspect --format '{{index .RepoDigests 0}}' "$ref")"
+          echo "Image publiee : $image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+  sign:
+    name: Signature Cosign et SBOM attache
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Environnement protege : restreint a la branche main, il porte COSIGN_PRIVATE_KEY.
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rapport-image-et-sbom
+          path: ci-reports
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+      - name: Signer l'image (par digest) avec la cle privee Cosign
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          # Format de signature "legacy" (.sig) : celui que Kyverno 1.19 sait verifier.
+          cosign sign --yes --key env://COSIGN_PRIVATE_KEY \
+            --use-signing-config=false --tlog-upload=false --new-bundle-format=false "$IMAGE"
+      - name: Attacher le SBOM CycloneDX a l'image (attestation signee)
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          cosign attest --yes --key env://COSIGN_PRIVATE_KEY \
+            --use-signing-config=false --tlog-upload=false --new-bundle-format=false \
+            --type cyclonedx --predicate ci-reports/sbom.cdx.json "$IMAGE"
+      - name: Verifier immediatement signature et attestation avec la cle PUBLIQUE du depot
+        run: |
+          cosign verify --key cosign.pub --insecure-ignore-tlog=true "$IMAGE"
+          cosign verify-attestation --key cosign.pub --type cyclonedx --insecure-ignore-tlog=true "$IMAGE" >/dev/null
+          echo "Signature et attestation SBOM verifiees pour $IMAGE"
+
+  # ------------------------------------------------------------------ etape 4
+  deploy:
+    name: Deploiement (kind + Kyverno Enforce)
+    needs: [build, sign]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: release # porte SOPS_AGE_KEY (dechiffrement du secret applicatif)
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cluster Kubernetes ephemere (kind)
+        run: |
+          kind version
+          kind create cluster --name ci --wait 180s
+          kubectl get nodes
+      - name: Installer Kyverno (version et empreinte figees)
+        run: bash scripts/install-kyverno.sh
+      - name: Appliquer le namespace et les politiques (Enforce)
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl apply -f policies/ 2>&1 | grep -v "is deprecated"
+          kubectl wait --for=condition=Ready clusterpolicy --all --timeout=120s
+          kubectl get clusterpolicy
+      - name: "Controle negatif : une image NON signee doit etre refusee par l'API Kubernetes"
+        run: |
+          sed -E 's#^( *image: ).*#\1docker.io/library/nginx:1.27#' k8s/deployment.yaml > /tmp/unsigned.yaml
+          if kubectl apply -f /tmp/unsigned.yaml > /tmp/unsigned.out 2>&1; then
+            cat /tmp/unsigned.out
+            echo "ECHEC : une image non signee a ete acceptee !" >&2
+            exit 1
+          fi
+          cat /tmp/unsigned.out
+          grep -q "no signatures found" /tmp/unsigned.out
+          echo "OK : deploiement refuse (signature Cosign absente)."
+      - name: Rendre les manifestes avec le digest de l'image signee
+        run: bash scripts/render-manifests.sh "$IMAGE" rendered
+      - name: "Secret applicatif : dechiffrement SOPS (cle Age protegee) puis creation du Secret"
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          kubectl apply -f rendered/serviceaccount.yaml -f rendered/networkpolicy.yaml -f rendered/service.yaml
+          docker run --rm -e SOPS_AGE_KEY -v "$PWD:/repo:ro" -w /repo "$SOPS_IMAGE" \
+            decrypt secrets/notes-api-secret.enc.yaml | kubectl apply -f -
+      - name: Deployer l'image signee et attendre que le pod soit actif
+        run: |
+          kubectl apply -f rendered/deployment.yaml 2>&1 | grep -v "is deprecated"
+          kubectl -n notes rollout status deployment/notes-api --timeout=240s
+          kubectl -n notes get pods -o wide
+      - name: Verifications finales (image executee, signature, API)
+        run: |
+          mkdir -p ci-reports
+          {
+            echo "== Pods =="; kubectl -n notes get pods -o wide
+            echo; echo "== Image executee (digest verifie, impose par Kyverno) =="
+            kubectl -n notes get pods -o jsonpath='{range .items[*]}{.metadata.name}{"  "}{.spec.containers[0].image}{"\n"}{end}'
+            echo; echo "== Politiques Kyverno =="; kubectl get clusterpolicy
+            echo; echo "== Test de l'API =="
+          } | tee ci-reports/deploy.txt
+          kubectl -n notes port-forward svc/notes-api 8080:80 >/tmp/pf.log 2>&1 &
+          sleep 4
+          curl -fsS http://127.0.0.1:8080/healthz | tee -a ci-reports/deploy.txt
+          echo | tee -a ci-reports/deploy.txt
+          code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/admin/stats)"
+          echo "GET /api/admin/stats sans cle -> HTTP ${code} (attendu : 401)" | tee -a ci-reports/deploy.txt
+          test "$code" = "401"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-deploiement
+          path: ci-reports/
+          if-no-files-found: ignore
+
+  # ------------------------------------------------------------------ feu vert
+  security-gate:
+    name: Security gate
+    needs: [secret-scan, iac-scan, app-checks, build, sign, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Agreger les resultats (echec ferme)
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          IS_RELEASE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        run: |
+          echo "$NEEDS" | python3 -c '
+          import json, os, sys
+          needs = json.load(sys.stdin)
+          release = os.environ["IS_RELEASE"] == "true"
+          ko = []
+          for job, data in needs.items():
+              result = data["result"]
+              # sign et deploy ne tournent que sur main : "skipped" y est un echec, ailleurs c est normal
+              expected = "success" if (job in ("sign", "deploy") and release) or job not in ("sign", "deploy") else "skipped"
+              print(f"{job:12s} {result:10s} (attendu : {expected})")
+              if result != expected:
+                  ko.append(job)
+          if ko:
+              sys.exit("SECURITY GATE : ECHEC (" + ", ".join(ko) + ")")
+          print("SECURITY GATE : OK")
+          '
