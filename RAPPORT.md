@@ -549,6 +549,7 @@ J'avais ajouté une configuration Dependabot. Elle a immédiatement ouvert 4 pul
 
 - **Format des noms d'étapes YAML** : un nom d'étape contenant `: ` doit être entre guillemets (deux erreurs détectées par `actionlint`, que j'ai ajouté à mon flux de travail).
 - **Chemin de l'exception Trivy** : `.trivyignore.yaml` doit désigner `deployment.yaml` (chemin relatif au dossier scanné), pas `k8s/deployment.yaml` ; la première version ne supprimait rien, détecté en important le rapport JSON dans DefectDojo (1 alerte MEDIUM subsistante).
+- **Course au démarrage de Kyverno** : sur un des runs, `kubectl apply -f policies/` a échoué avec `connect: connection refused` sur le webhook de validation des politiques, alors que les pods Kyverno étaient déjà `Available`. Le job `deploy` ne réessayait pas. Solution : [`scripts/apply-policies.sh`](scripts/apply-policies.sh), qui réessaie (12 fois, 5 s) avant d'échouer franchement. Un pipeline de sécurité qui échoue de façon aléatoire est un pipeline que l'on finit par contourner : la fiabilité fait partie de la sécurité.
 - **Artefacts d'une ré-exécution partielle** : après `gh run rerun --failed`, le téléchargement d'un artefact dont le nom existe déjà échoue (`digest-mismatch`). Un nouveau `push` règle le problème.
 
 ---
@@ -603,8 +604,8 @@ policies/                          2 ClusterPolicy Kyverno (Enforce)
 secrets/notes-api-secret.enc.yaml  secret chiffré SOPS/Age
 .sops.yaml  .gitleaks.toml  .gitleaksignore  .trivyignore.yaml  .pre-commit-config.yaml
 cosign.pub                         clé publique de signature
-scripts/                           iac-scan, gitleaks-staged, install-kyverno, render-manifests,
-                                   lab-t3, policy-test, defectdojo-upload
+scripts/                           iac-scan, gitleaks-staged, install-kyverno, apply-policies,
+                                   render-manifests, lab-t3, policy-test, defectdojo-upload
 evidence/                          preuves d'exécution (journaux, sorties de terminal)
 ```
 

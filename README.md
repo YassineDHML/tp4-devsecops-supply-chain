@@ -26,7 +26,7 @@ signé par le pipeline CI/CD**.
 | 1 | Secrets : Gitleaks (pre-commit + CI avec historique), SOPS/Age | `.pre-commit-config.yaml`, `scripts/gitleaks-staged.sh`, `.gitleaks.toml`, `.sops.yaml`, `secrets/` |
 | 2 | IaC : Trivy config + Checkov bloquants, manifestes durcis, NetworkPolicy | `k8s/`, `scripts/iac-scan.sh`, `.trivyignore.yaml` |
 | 3 | SBOM CycloneDX (Syft), signature Cosign, attestation du SBOM | `.github/workflows/ci.yml`, `cosign.pub`, `Dockerfile` |
-| 4 | Kyverno en mode **Enforce** : `verifyImages` + durcissement des Pods | `policies/`, `scripts/install-kyverno.sh` |
+| 4 | Kyverno en mode **Enforce** : `verifyImages` + durcissement des Pods | `policies/`, `scripts/install-kyverno.sh`, `scripts/apply-policies.sh` |
 | 5 (bonus) | Agrégation DefectDojo (`/api/v2/import-scan/`) | `scripts/defectdojo-upload.sh` |
 
 ## Mise en route (poste de développement)
@@ -45,7 +45,7 @@ bash scripts/iac-scan.sh k8s ci-reports
 # 4. Laboratoire Kubernetes local : cluster kind + Kyverno + politiques
 kind create cluster --name tp4
 bash scripts/install-kyverno.sh
-kubectl apply -f k8s/namespace.yaml && kubectl apply -f policies/
+kubectl apply -f k8s/namespace.yaml && bash scripts/apply-policies.sh policies
 bash scripts/lab-t3.sh                                # scénario T3 : image locale refusée
 ```
 

@@ -276,9 +276,7 @@ jobs:
       - name: Appliquer le namespace et les politiques (Enforce)
         run: |
           kubectl apply -f k8s/namespace.yaml
-          kubectl apply -f policies/ 2>&1 | grep -v "is deprecated"
-          kubectl wait --for=condition=Ready clusterpolicy --all --timeout=120s
-          kubectl get clusterpolicy
+          bash scripts/apply-policies.sh policies
       - name: Acces au registre prive GHCR (jeton ephemere du workflow, lecture seule)
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
