@@ -15,4 +15,5 @@ jobs:
       - name: Lire la cle privee Cosign (ne doit jamais s'executer)
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
-        run: echo "ALERTE : cle privee lisible depuis une branche, longueur ${#COSIGN_PRIVATE_KEY}"
+        run: |
+          echo "ALERTE : cle privee lisible depuis une branche, longueur ${#COSIGN_PRIVATE_KEY}"
