@@ -1,0 +1,18 @@
+# Test T5 (supplementaire) : une BRANCHE ne peut pas acceder a la cle de signature.
+# L'environnement "release" n'accepte que la branche main : ce job doit etre REFUSE
+# avant meme de demarrer, donc sans jamais lire COSIGN_PRIVATE_KEY.
+name: T5 tentative de signature depuis une branche
+on:
+  push:
+    branches: ["test/t5-**"]
+permissions:
+  contents: read
+jobs:
+  try-sign:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - name: Lire la cle privee Cosign (ne doit jamais s'executer)
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+        run: echo "ALERTE : cle privee lisible depuis une branche, longueur ${#COSIGN_PRIVATE_KEY}"
