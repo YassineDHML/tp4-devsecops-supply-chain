@@ -253,6 +253,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: release # porte SOPS_AGE_KEY (dechiffrement du secret applicatif)
+    permissions:
+      contents: read
+      packages: read # lecture de l'image privee sur GHCR
     env:
       IMAGE: ${{ needs.build.outputs.image }}
     steps:
@@ -272,6 +275,12 @@ jobs:
           kubectl apply -f policies/ 2>&1 | grep -v "is deprecated"
           kubectl wait --for=condition=Ready clusterpolicy --all --timeout=120s
           kubectl get clusterpolicy
+      - name: Acces au registre prive GHCR (jeton ephemere du workflow, lecture seule)
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          kubectl -n notes create secret docker-registry ghcr-pull \
+            --docker-server=ghcr.io --docker-username="$GITHUB_ACTOR" --docker-password="$REGISTRY_TOKEN"
       - name: "Controle negatif : une image NON signee doit etre refusee par l'API Kubernetes"
         run: |
           sed -E 's#^( *image: ).*#\1docker.io/library/nginx:1.27#' k8s/deployment.yaml > /tmp/unsigned.yaml

@@ -17,6 +17,10 @@ spec:
     spec:
       serviceAccountName: notes-api
       automountServiceAccountToken: false
+      # Registre prive (GHCR) : secret cree au deploiement (jamais stocke dans le depot).
+      # Kyverno l'utilise aussi pour lire les signatures Cosign dans le registre.
+      imagePullSecrets:
+        - name: ghcr-pull
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
